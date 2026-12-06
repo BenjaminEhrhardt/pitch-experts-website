@@ -1,11 +1,12 @@
 /* ===== Einwilligung (Cookie-Banner) und Tracking =====
    IDs eintragen, sobald vorhanden. Leere IDs = Dienst wird nicht geladen. */
 window.PE_TRACKING = window.PE_TRACKING || {
-  ga4: '',            // Google Analytics 4, z. B. 'G-XXXXXXXXXX'
-  ads: '',            // Google Ads, z. B. 'AW-1234567890'
-  adsLabels: { lead: '', download: '', purchase: '' }, // Conversion-Labels aus Google Ads
-  clarity: '',        // Microsoft Clarity Projekt-ID
-  linkedin: '',       // LinkedIn Insight Tag Partner-ID
+  ga4: 'G-MT35ZKPKDP', // Google Analytics 4 (bestehende Property Pitch Experts)
+  ads: 'AW-18617755302', // Google Ads Konto 741-116-2998 (ben@pitch-experts.com)
+  adsLabels: { lead: 'DQ5uCL2HssYdEKbN0a1F', download: '6GUYCMCHssYdEKbN0a1F', purchase: 'In2WCLqHssYdEKbN0a1F' }, // Conversion-Labels aus Google Ads
+  clarity: 'zoseu4v60l', // Microsoft Clarity Projekt „Pitch Experts Website“
+  linkedin: '11481345', // LinkedIn Insight Tag Partner-ID (Werbekonto Pitch Experts 562507342)
+  liConv: { lead: '', download: '', purchase: '' }, // LinkedIn Conversion-IDs (optional)
   cfBeacon: ''        // Cloudflare Web Analytics Token (ohne Cookies, läuft immer)
 };
 (function(){
@@ -31,7 +32,7 @@ window.PE_TRACKING = window.PE_TRACKING || {
   window.peTrack=function(name,params,conv){var c=window.PE_CONSENT||{};params=params||{};
     if(c.s&&T.ga4)gtag('event',name,params);
     if(c.m&&T.ads&&conv&&T.adsLabels[conv])gtag('event','conversion',Object.assign({send_to:T.ads+'/'+T.adsLabels[conv]},params.value?{value:params.value,currency:params.currency||'EUR'}:{}));
-    if(c.m&&T.linkedin&&conv&&window.lintrk)try{window.lintrk('track',{conversion_id:0})}catch(e){}
+    if(c.m&&T.linkedin&&conv&&T.liConv&&T.liConv[conv]&&window.lintrk)try{window.lintrk('track',{conversion_id:+T.liConv[conv]})}catch(e){}
   };
   var L=en?{t:'Cookies and statistics',d:'We use necessary cookies to make the site work. With your consent, we also use Google Analytics, Microsoft Clarity, Google Ads and LinkedIn. This shows us which content helps and which ads work. You can change your choice at any time via “Cookie settings” at the bottom of every page.',more:'Privacy policy',href:'/en/privacy',acc:'Accept all',rej:'Reject',set:'Settings',save:'Save selection',nec:'Necessary',necd:'Needed for the site and to store your choice. Always active.',st:'Statistics',std:'Google Analytics and Microsoft Clarity: which pages are visited, where people click and scroll.',mk:'Marketing',mkd:'Google Ads and LinkedIn: measuring and targeting our ads.',link:'Cookie settings'}
     :{t:'Cookies und Statistik',d:'Wir nutzen notwendige Cookies, damit die Seite funktioniert. Mit deiner Zustimmung setzen wir außerdem Google Analytics, Microsoft Clarity, Google Ads und LinkedIn ein. So sehen wir, welche Inhalte helfen und welche Werbung wirkt. Deine Auswahl kannst du jederzeit unten auf jeder Seite unter „Cookie-Einstellungen“ ändern.',more:'Datenschutzerklärung',href:'/datenschutz',acc:'Alle akzeptieren',rej:'Ablehnen',set:'Einstellungen',save:'Auswahl speichern',nec:'Notwendig',necd:'Für den Betrieb der Seite und um deine Auswahl zu speichern. Immer aktiv.',st:'Statistik',std:'Google Analytics und Microsoft Clarity: welche Seiten besucht werden, wo geklickt und gescrollt wird.',mk:'Marketing',mkd:'Google Ads und LinkedIn: Erfolg unserer Anzeigen messen und Anzeigen ausspielen.',link:'Cookie-Einstellungen'};
