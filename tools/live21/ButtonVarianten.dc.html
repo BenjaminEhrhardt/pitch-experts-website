@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Action-Buttons – Varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F3E9}
+.bv{font-family:'Rethink Sans',sans-serif}
+.row{display:grid;grid-template-columns:300px 1fr 1fr;border-top:1px solid rgba(27,27,30,.12)}
+.lab{padding:44px 32px 44px 40px;display:flex;flex-direction:column;gap:8px}
+.lab b{font-size:22px;font-weight:600;color:#FF5A1A}.lab span{font-size:18px;font-weight:500}
+.lab p{margin:0;font-size:15px;line-height:1.5;color:rgba(27,27,30,.65)}
+.cell{display:flex;align-items:center;gap:24px;padding:44px 40px;flex-wrap:wrap}
+.cl{background:#F3F3E9}.cd{background:#1B1B1E}
+.cell small{flex-basis:100%;font-size:13px;color:rgba(27,27,30,.5)}.cd small{color:rgba(255,255,255,.45)}
+a{text-decoration:none;cursor:pointer;font-family:'Rethink Sans',sans-serif}svg{display:block}
+.b{position:relative;isolation:isolate;overflow:hidden;height:52px;box-sizing:border-box;display:inline-flex;align-items:center;gap:16px;font-size:16px;font-weight:600;border-radius:999px;padding:0 6px 0 24px;transition:color .45s}
+.b i{position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:color .45s}
+.b i::before{content:"";position:absolute;right:0;top:50%;width:40px;height:40px;transform:translateY(-50%);border-radius:999px;z-index:-1;transition:width .55s cubic-bezier(.65,0,.35,1),height .55s cubic-bezier(.65,0,.35,1),right .55s cubic-bezier(.65,0,.35,1)}
+.b:hover i::before{width:900px;height:140px;right:-10px}
+/* P adaptive */
+.p{background:#FF5A1A;color:#fff}.p i{color:#fff}.p i::before{background:#1B1B1E}
+.cd .p i{color:#1B1B1E}.cd .p i::before{background:#FFFFFF}.cd .p:hover{color:#1B1B1E}
+/* Q tonal */
+.q{background:#FF5A1A;color:#fff}.q i{color:#fff}.q i::before{background:#C9410A}
+/* R glass */
+.r{background:rgba(27,27,30,.05);box-shadow:inset 0 0 0 1px rgba(27,27,30,.16);color:#1B1B1E}.r i{color:#fff}.r i::before{background:#FF5A1A}.r:hover{color:#fff}
+.cd .r{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px)}
+/* S ink pill orange circle */
+.s{background:#1B1B1E;color:#fff}.s i{color:#fff}.s i::before{background:#FF5A1A}.s:hover{color:#fff}
+.cd .s{background:#FFFFFF;color:#1B1B1E}.cd .s:hover{color:#fff}
+/* U outline */
+.u{background:transparent;box-shadow:inset 0 0 0 1.5px #1B1B1E;color:#1B1B1E}.u i{color:#fff}.u i::before{background:#FF5A1A}.u:hover{color:#fff}
+.cd .u{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);color:#fff}
+
+
+
+/*pe-motion:start*/
+html{scroll-behavior:smooth}
+.rs{border-radius:20px 20px 0 0;margin-top:-20px;position:relative}
+@supports (animation-timeline: view()){section.rs{transform-origin:50% 0;animation:rsIn linear both;animation-timeline:view();animation-range:entry 0% entry 25%}}
+@keyframes rsIn{from{transform:scale(.985)}to{transform:scale(1)}}
+.btn,.kb-btn{transition:background-color .2s ease,transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s ease}
+.btn:active,.kb-btn:active{transform:scale(.97)}
+.btn-chip,.kb-chip{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.btn:has(.btn-chip),.kb-btn{position:relative;overflow:hidden;isolation:isolate}.btn-chip,.kb-chip{position:relative;background:transparent !important}.btn-chip::before,.kb-chip::before{content:"";position:absolute;right:0;top:50%;width:100%;height:100%;transform:translateY(-50%);border-radius:999px;background:#1B1B1E;z-index:-1;transition:width .55s cubic-bezier(.65,0,.35,1),height .55s cubic-bezier(.65,0,.35,1),right .55s cubic-bezier(.65,0,.35,1)}.btn:hover .btn-chip,.kb-btn:hover .kb-chip{transform:none !important}.btn:hover .btn-chip::before,.kb-btn:hover .kb-chip::before{width:900px;height:140px;right:-10px}.btn:has(.btn-chip):hover,.kb-btn:hover{background-color:#FF5A1A !important}.btn-chip path,.kb-chip path{stroke:var(--pe-arrow,#FFFFFF);transition:stroke .45s}.btn:has(.btn-chip),.kb-btn{transition:color .45s,background-color .2s}.btn.pe-dark .btn-chip::before{background:#FFFFFF}.btn.pe-dark .btn-chip{--pe-arrow:#1B1B1E}.btn.pe-dark:has(.btn-chip):hover{color:#1B1B1E !important}
+.btn-ghost,.btn-ghost-d{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+a{transition:color .2s ease}
+:focus-visible{outline:2px solid #FF5A1A;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}section.rs{animation:none !important}.btn,.kb-btn,.btn-chip,.kb-chip,.btn-chip::before,.kb-chip::before{transition:none}}
+/*pe-motion:end*/
+</style>
+</helmet>
+<div class="bv" style="background:#F3F3E9;color:#1B1B1E;padding:96px 0 96px">
+<div style="padding:0 40px 56px">
+<h2 style="margin:0 0 16px;font-size:48px;line-height:1.08;font-weight:500;letter-spacing:-0.03em">Action-Buttons<br><span style="color:rgba(27,27,30,0.5)">Runde 3: auf Hell und Dunkel</span></h2>
+<p style="margin:0;max-width:760px;font-size:18px;line-height:1.55;color:rgba(27,27,30,0.7)">Alle behalten den wachsenden Kreis aus H, funktionieren aber auch auf schwarzem Grund. Fahr mit der Maus drüber.</p>
+</div>
+<div class="row"><div class="lab"><b>P</b><span>Kreis wächst, passt sich an</span><p>Wie H. Auf Hell füllt Schwarz den Button, auf Dunkel füllt Weiß und die Schrift wird dunkel. Damit funktioniert der Effekt auf beiden Untergründen.</p></div><div class="cell cl"><a class="b p">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf hellem Grund</small></div><div class="cell cd"><a class="b p">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf dunklem Grund</small></div></div><div class="row"><div class="lab"><b>Q</b><span>Orange in Orange</span><p>Der Kreis ist ein dunkleres Orange und füllt den Button Ton in Ton. Sehr ruhig, sieht auf Hell und Dunkel gleich aus.</p></div><div class="cell cl"><a class="b q">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf hellem Grund</small></div><div class="cell cd"><a class="b q">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf dunklem Grund</small></div></div><div class="row"><div class="lab"><b>R</b><span>Glas</span><p>Halbtransparenter Button mit feiner Kante, oranger Kreis. Beim Hover füllt Orange alles. Wirkt auf Dunkel besonders edel.</p></div><div class="cell cl"><a class="b r">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf hellem Grund</small></div><div class="cell cd"><a class="b r">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf dunklem Grund</small></div></div><div class="row"><div class="lab"><b>S</b><span>Schwarz bzw. Weiß mit orangem Kreis</span><p>Auf Hell schwarz, auf Dunkel weiß, jeweils mit orangem Pfeil-Kreis, der beim Hover alles orange füllt. Starker Kontrast überall.</p></div><div class="cell cl"><a class="b s">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf hellem Grund</small></div><div class="cell cd"><a class="b s">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf dunklem Grund</small></div></div><div class="row"><div class="lab"><b>U</b><span>Kontur, Kreis wächst</span><p>Nur Umriss und oranger Kreis, beim Hover füllt Orange den Button. Leicht, gut als Zweit-Button neben P oder S.</p></div><div class="cell cl"><a class="b u">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf hellem Grund</small></div><div class="cell cd"><a class="b u">Projekt anfragen<i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><small>Auf dunklem Grund</small></div></div><div style="border-top:1px solid rgba(27,27,30,.12)"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1740}}'>
+class Component extends DCLogic {
+constructor(props){super(props);
+/*pe-motion:start*/(function(){if(typeof window==='undefined'||window.__peMotion)return;window.__peMotion=true;function peDark(){document.querySelectorAll('.btn').forEach(function(b){if(b.__peD)return;var e=b.parentElement,c=null;while(e&&e!==document.documentElement){var bg=getComputedStyle(e).backgroundColor;var m=bg&&bg.match(/rgba?\(([^)]+)\)/);if(m){var v=m[1].split(',').map(parseFloat);if(v.length<4||v[3]>0.5){c=v;break}}e=e.parentElement}if(!c)return;b.__peD=1;var L=(0.299*c[0]+0.587*c[1]+0.114*c[2])/255;if(L<0.35)b.classList.add('pe-dark')})}function peDarkStart(){if(!document.querySelector('.btn')){setTimeout(peDarkStart,80);return}peDark();setTimeout(peDark,600);new MutationObserver(function(){setTimeout(peDark,50)}).observe(document.body,{childList:true,subtree:true})}setTimeout(peDarkStart,0);var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||!('IntersectionObserver' in window)||!Element.prototype.animate)return;var E='cubic-bezier(.2,.7,.2,1)';var SEL='h2,h3,p,blockquote,ul,ol,figure,img,picture,.btn,.btn-ghost,.card-link,.pc,.uc-card,.path-card,.hs,.uc-scroll,.svc-scroll';var SKIP='[data-founder],.mq,.kb-bar,nav,footer,[data-no-motion],details > :not(summary)';var seen=new WeakSet();function busy(el){try{if(el.getAnimations&&el.getAnimations().length)return true;var c=el.className&&el.className.baseVal===undefined?el.className:'';return /(^|\s)(h-in|h-reveal|h-btns|hero-px|pop|txt)(\s|$)/.test(c)}catch(e){return false}}function hero(){var s=document.querySelector('section');if(!s||s.__peDone)return;s.__peDone=true;if(s.querySelector('.h-in,.h-reveal'))return;var items=[].slice.call(s.querySelectorAll('h1,h1~p,h1+div,p,.btn,.btn-ghost')).filter(function(el,i,a){return !busy(el)&&!a.some(function(o){return o!==el&&o.contains(el)})}).slice(0,5);items.forEach(function(el,i){seen.add(el);el.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:850,delay:120+i*110,easing:E,fill:'backwards'})});var bg=s.querySelector(':scope > img, :scope > picture img');if(bg&&!busy(bg)){seen.add(bg);bg.animate([{opacity:.001,scale:'1.05'},{opacity:1,scale:'1'}],{duration:1600,easing:E,fill:'backwards'})}s.querySelectorAll('*').forEach(function(el){seen.add(el)})}var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(!en.isIntersecting)return;var el=en.target;io.unobserve(el);var a=el.__peA;if(!a)return;a.effect.updateTiming({delay:Math.min(n,4)*80});a.play();n++})},{rootMargin:'0px 0px -8% 0px',threshold:0.01});function scan(){hero();var vh=window.innerHeight;if(vh>1800)return;var c=[].slice.call(document.querySelectorAll('section'));c.forEach(function(sec){if(sec.closest(SKIP))return;[].slice.call(sec.querySelectorAll(SEL)).forEach(function(el){if(seen.has(el))return;seen.add(el);if(el.closest(SKIP))return;var p=el.parentElement;while(p&&p!==sec){if(p.__peA||p.matches(SEL)&&!p.matches('ul,ol'))return;if(p.getAnimations&&p.getAnimations().length)return;var ox=getComputedStyle(p).overflowX;if(ox!=='visible'&&p.scrollWidth>p.clientWidth+4)return;p=p.parentElement}if(busy(el))return;var r=el.getBoundingClientRect();if(r.top<vh*0.92&&r.bottom>0)return;if(r.width===0&&r.height===0)return;var a=el.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:750,easing:E,fill:'both'});a.pause();a.currentTime=0;a.onfinish=function(){a.cancel();el.__peA=null};el.__peA=a;io.observe(el)})})}var t;function later(){clearTimeout(t);t=setTimeout(scan,120)}function start(){if(!document.querySelector('section')){setTimeout(start,60);return}scan();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}setTimeout(start,0)})();/*pe-motion:end*/
+
+
+}
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

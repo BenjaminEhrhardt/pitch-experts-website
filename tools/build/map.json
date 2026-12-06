@@ -1,0 +1,334 @@
+{
+ "HomeKompakt": [
+  "/",
+  "/en/"
+ ],
+ "UeberUns": [
+  "/uber-uns",
+  "/en/about"
+ ],
+ "Kontakt": [
+  "/kontakt",
+  "/en/contact"
+ ],
+ "UseCases": [
+  "/referenzen",
+  "/en/case-studies"
+ ],
+ "UseCaseAirtime": [
+  "/referenzen/airtime",
+  "/en/case-studies/airtime"
+ ],
+ "UseCaseBlueEnergy": [
+  "/referenzen/blue-energy-consulting",
+  "/en/case-studies/blue-energy-consulting"
+ ],
+ "UseCaseCapnamic": [
+  "/referenzen/capnamic",
+  "/en/case-studies/capnamic"
+ ],
+ "UseCaseChrist": [
+  "/referenzen/christ-company",
+  "/en/case-studies/christ-company"
+ ],
+ "UseCaseDevelopX": [
+  "/referenzen/developx",
+  "/en/case-studies/developx"
+ ],
+ "UseCaseGenioo": [
+  "/referenzen/genioo",
+  "/en/case-studies/genioo"
+ ],
+ "UseCaseGetmobil": [
+  "/referenzen/getmobil",
+  "/en/case-studies/getmobil"
+ ],
+ "UseCaseGovRadar": [
+  "/referenzen/govradar",
+  "/en/case-studies/govradar"
+ ],
+ "UseCaseMazars": [
+  "/referenzen/mazars-deutschland",
+  "/en/case-studies/mazars-deutschland"
+ ],
+ "UseCaseMetycleVertrieb": [
+  "/referenzen/metycle-vertrieb",
+  "/en/case-studies/metycle-sales"
+ ],
+ "UseCaseMilence": [
+  "/referenzen/milence",
+  "/en/case-studies/milence"
+ ],
+ "UseCaseODS": [
+  "/referenzen/office-data-service",
+  "/en/case-studies/office-data-service"
+ ],
+ "UseCaseS4D": [
+  "/referenzen/smart4diagnostics",
+  "/en/case-studies/smart4diagnostics"
+ ],
+ "UseCaseThamm": [
+  "/referenzen/alexander-thamm",
+  "/en/case-studies/alexander-thamm"
+ ],
+ "UseCaseViolett": [
+  "/referenzen/violett-pflegedienst",
+  "/en/case-studies/violett-pflegedienst"
+ ],
+ "UseCaseZorro": [
+  "/referenzen/zorro-consulting",
+  "/en/case-studies/zorro-consulting"
+ ],
+ "UseCaseZucker": [
+  "/referenzen/zucker",
+  "/en/case-studies/zucker"
+ ],
+ "Training": [
+  "/praesentationstraining",
+  "/en/presentation-training"
+ ],
+ "Kurs": [
+  "/praesentationstraining/slidewriting",
+  "/en/presentation-training/slidewriting"
+ ],
+ "KursStorylining": [
+  "/praesentationstraining/storylining",
+  "/en/presentation-training/storylining"
+ ],
+ "KursDaten": [
+  "/praesentationstraining/data-storytelling",
+  "/en/presentation-training/data-storytelling"
+ ],
+ "KursEssentials": [
+  "/praesentationstraining/powerpoint-schulung",
+  "/en/presentation-training/powerpoint-essentials"
+ ],
+ "KursStorytelling": [
+  "/praesentationstraining/storytelling-workshop",
+  "/en/presentation-training/storytelling-workshop"
+ ],
+ "KursOnline": [
+  "/praesentationstraining/online-praesentieren",
+  "/en/presentation-training/presenting-online"
+ ],
+ "Agentur": [
+  "/powerpoint-agentur",
+  "/en/presentation-agency"
+ ],
+ "Investor": [
+  "/investorpraesentation",
+  "/en/pitch-decks"
+ ],
+ "Vertrieb": [
+  "/vertriebspraesentationen",
+  "/en/sales-presentations"
+ ],
+ "Strategie": [
+  "/strategiepraesentationen",
+  "/en/strategy-presentations"
+ ],
+ "Playbook": [
+  "/playbook",
+  "/en/playbooks"
+ ],
+ "Events": [
+  "/events",
+  "/en/event-presentations"
+ ],
+ "Vorlagen": [
+  "/powerpoint-agentur/powerpoint-master-erstellen-lassen",
+  "/en/presentation-agency/powerpoint-template-design"
+ ],
+ "Downloads": [
+  "/powerpoint-vorlagen",
+  "/en/presentation-templates"
+ ],
+ "VorlageChange": [
+  "/powerpoint-vorlagen/change-management",
+  "/en/presentation-templates/change-management"
+ ],
+ "VorlageCharts": [
+  "/powerpoint-vorlagen/ultimate-chart-vorlage",
+  "/en/presentation-templates/ultimate-chart-template-for-powerpoint"
+ ],
+ "VorlageConsulting": [
+  "/powerpoint-vorlagen/consulting-toolbox",
+  "/en/presentation-templates/consulting-toolbox"
+ ],
+ "VorlageFinance": [
+  "/powerpoint-vorlagen/financial-reporting",
+  "/en/presentation-templates/financial-reporting"
+ ],
+ "VorlageGantt": [
+  "/powerpoint-vorlagen/gantt-diagramm",
+  "/en/presentation-templates/gantt-chart"
+ ],
+ "VorlageHR": [
+  "/powerpoint-vorlagen/hr-management",
+  "/en/presentation-templates/hr-management"
+ ],
+ "VorlageOKR": [
+  "/powerpoint-vorlagen/objectives-and-key-results",
+  "/en/presentation-templates/okr"
+ ],
+ "VorlageProzess": [
+  "/powerpoint-vorlagen/prozessdiagramm",
+  "/en/presentation-templates/process-flow-chart"
+ ],
+ "Impressum": [
+  "/impressum",
+  "/en/imprint"
+ ],
+ "Datenschutz": [
+  "/datenschutz",
+  "/en/privacy"
+ ],
+ "Artikel": [
+  "/artikel",
+  null
+ ],
+ "ArtikelAufbau": [
+  "/praesentationstraining/6-tipps-fur-den-perfekten-aufbau-einer-praesentation",
+  null
+ ],
+ "ArtikelDetail": [
+  "/powerpoint-agentur/wie-erstellt-ihr-eine-vertriebspraesentation",
+  null
+ ],
+ "ArtikelErstellen": [
+  "/powerpoint-agentur/praesentation-erstellen",
+  null
+ ],
+ "ArtikelMaster": [
+  "/powerpoint-agentur/powerpoint-folienmaster",
+  null
+ ],
+ "ArtikelProdukt": [
+  "/powerpoint-agentur/produktpraesentation",
+  null
+ ],
+ "ArtikelUPraes": [
+  "/powerpoint-agentur/leitfaden-fuer-unternehmenspraesentation",
+  null
+ ],
+ "ArtikelUnternehmen": [
+  "/powerpoint-agentur/unternehmensvorstellung-so-stellt-ihr-euch-heute-richtig-vor",
+  null
+ ],
+ "UseCaseDetail": [
+  "/referenzen/a11",
+  "/en/case-studies/a11"
+ ],
+ "Teilnahme": [
+  "/teilnahmebedingungen",
+  "/en/terms"
+ ],
+ "ImpPoPowerpointAgenturBerlin": [
+  "/powerpoint-agentur/powerpoint-agentur-berlin",
+  null
+ ],
+ "ImpPoHamburg": [
+  "/powerpoint-agentur/hamburg",
+  null
+ ],
+ "ImpPoMunchen": [
+  "/powerpoint-agentur/munchen",
+  null
+ ],
+ "ImpPoKoln": [
+  "/powerpoint-agentur/koln",
+  null
+ ],
+ "ImpPoKommunikationsmodelle": [
+  "/powerpoint-vorlagen/kommunikationsmodelle",
+  null
+ ],
+ "ImpPoMusterfolienPowerpoint": [
+  "/powerpoint-vorlagen/musterfolien-powerpoint",
+  null
+ ],
+ "ImpPr10RhetorischeMittelFurEurePraesentation": [
+  "/praesentationstraining/10-rhetorische-mittel-fur-eure-praesentation",
+  null
+ ],
+ "ImpPrPraesentationstrainingHamburg": [
+  "/praesentationstraining/praesentationstraining-hamburg",
+  null
+ ],
+ "ImpPrPraesentationstrainingMunchen": [
+  "/praesentationstraining/praesentationstraining-munchen",
+  null
+ ],
+ "ImpPrWieManEinePraesentationHaelt": [
+  "/praesentationstraining/wie-man-eine-praesentation-haelt",
+  null
+ ],
+ "ImpPrWien": [
+  "/praesentationstraining/wien",
+  null
+ ],
+ "ImpPrKoln": [
+  "/praesentationstraining/koln",
+  null
+ ],
+ "ImpPrPraesentationstechniken": [
+  "/praesentationstraining/praesentationstechniken",
+  null
+ ],
+ "ImpPrEnglisch": [
+  "/praesentationstraining/englisch",
+  null
+ ],
+ "ImpPrInhousePraesentationstraining": [
+  "/praesentationstraining/inhouse-praesentationstraining",
+  null
+ ],
+ "ImpEnPrRhetoricalQuestion": [
+  null,
+  "/en/presentation-training/rhetorical-question"
+ ],
+ "ImpEnPrHowToGiveAGreatPresentation": [
+  null,
+  "/en/presentation-training/how-to-give-a-great-presentation"
+ ],
+ "ImpEnPrPresentationTechniquesTraining": [
+  null,
+  "/en/presentation-training/presentation-techniques-training"
+ ],
+ "ImpEnPrPresentationSkills": [
+  null,
+  "/en/presentation-training/presentation-skills"
+ ],
+ "ImpEnPrPublicSpeakingCourse": [
+  null,
+  "/en/presentation-training/public-speaking-course"
+ ],
+ "ImpEnPiHowToBuildAModernBusinessPlaybook": [
+  null,
+  "/en/pitch-deck-design-agency/how-to-build-a-modern-business-playbook"
+ ],
+ "ImpEnPiWhyYouNeedAPitchDeckDesignAgency": [
+  null,
+  "/en/pitch-deck-design-agency/why-you-need-a-pitch-deck-design-agency"
+ ],
+ "ImpEnPiExecutiveSummaryExample": [
+  null,
+  "/en/pitch-deck-design-agency/executive-summary-example"
+ ],
+ "ImpEnPiAirbnbPitchDeck": [
+  null,
+  "/en/pitch-deck-design-agency/airbnb-pitch-deck"
+ ],
+ "ImpEnPiUberPitchDeck": [
+  null,
+  "/en/pitch-deck-design-agency/uber-pitch-deck"
+ ],
+ "ImpEnPiWhatIsAPitchDeck": [
+  null,
+  "/en/pitch-deck-design-agency/what-is-a-pitch-deck"
+ ],
+ "ImpEnPiProductPresentation": [
+  null,
+  "/en/pitch-deck-design-agency/product-presentation"
+ ]
+}

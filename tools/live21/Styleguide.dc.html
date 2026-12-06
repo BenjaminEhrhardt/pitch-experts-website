@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Typo und Abstände – Redesign</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&amp;family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1B1B1E}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; background: #1B1B1E; color: #FFFFFF; font-family: 'Rethink Sans', sans-serif">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 40px 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 96px">
+
+<header style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+<h1 style="margin: 0; font-size: 48px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em">Typo und Abstände</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.5; color: rgba(255,255,255,0.72)">Sechs Textgrößen statt über zwanzig und ein 8er-Raster für alle Abstände. Jede Seite folgt denselben Regeln, deshalb liest sie sich ruhig von oben nach unten.</p>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 40px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 500">Textgrößen</h2>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{type}}" as="t" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: baseline; padding: 28px 0; border-top: 1px solid rgba(255,255,255,0.1)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 600">{{t.name}}</span><span style="font-size: 13px; color: rgba(255,255,255,0.56)">{{t.spec}}</span><span style="font-size: 13px; color: rgba(255,255,255,0.56)">{{t.use}}</span></div>
+<span style="font-size: {{t.size}}; line-height: {{t.lh}}; font-weight: {{t.w}}; letter-spacing: {{t.ls}}; text-transform: {{t.tt}}; color: {{t.c}}">{{t.sample}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 40px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 500">Abstände (8er-Raster)</h2>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{space}}" as="s" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 80px 220px 1fr; gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.1)">
+<span style="font-size: 17px; font-weight: 700">{{s.v}}</span>
+<span style="width: {{s.v}}; height: 16px; border-radius: 4px; background: #FF5A1A; display: block"></span>
+<span style="font-size: 15px; color: rgba(255,255,255,0.72)">{{s.use}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 500">Buttons</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.72)">Ein Hauptbutton für alle Seiten: 52 px hoch, Text 16 px Semibold, rechts ein runder Pfeil. Auf Orange wird er dunkel.</p>
+<div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+<a href="HomeNeu.dc.html" style="height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 16px; background: #FF5A1A; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; border-radius: 999px; padding: 0 6px 0 24px">Use Cases<span style="width: 40px; height: 40px; border-radius: 50%; background: #1B1B1E; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="#FFFFFF" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a>
+<span style="background: #FF5A1A; border-radius: 16px; padding: 24px; display: inline-flex"><a href="KontaktNeu.dc.html" style="height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 16px; background: #1B1B1E; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; border-radius: 999px; padding: 0 6px 0 24px">Kontakt uns<span style="width: 40px; height: 40px; border-radius: 50%; background: #FF5A1A; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="#1B1B1E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></a></span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 500">Regeln</h2>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 17px; line-height: 1.6; color: rgba(255,255,255,0.8)">
+<li>Inhalt sitzt in einem 1360er-Container mit 40 px Rand, bei 1440 px Bildschirmbreite also 1280 px Inhalt. Nichts klebt mehr am Bildschirmrand.</li>
+<li>Die große Display-Schrift gibt es nur einmal pro Seite, im Hero. Alle anderen Abschnitte nutzen H2 mit 48 px.</li>
+<li>Jeder Abschnitt beginnt mit H2, optional ein Satz Lead, zentriert. Ausnahme: Hero und FAQ sind links ausgerichtet. Danach 56 px bis zum Inhalt.</li>
+<li>Alle Abschnitte haben 128 px Abstand oben und unten. Abschnitte wechseln leicht die Hintergrundfarbe, so entsteht Fluss statt großer Lücken.</li>
+<li>Fließtext 17 px, maximal etwa 65 Zeichen pro Zeile. Karten haben 32 px Innenabstand und 24 px Abstand zueinander.</li>
+</ol>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = (name, spec, use, size, lh, w, ls, sample, tt, c) => ({ name, spec, use, size, lh, w, ls, sample, tt: tt || 'none', c: c || '#FFFFFF' });
+return {
+type: [
+t('Display', '56 / 1.06 · Medium · −2 %', 'Hero-H1, große Kennzahlen, CTA', '56px', '1.06', '500', '-0.02em', 'Mehr als schöne Folien!'),
+t('H2', '44 / 1.1 · Medium · −2 %', 'Abschnittsüberschrift', '44px', '1.1', '500', '-0.02em', 'Dienstleistungen'),
+t('H3', '24 / 1.25 · Medium · −1 %', 'Karten, Listen', '24px', '1.25', '500', '-0.01em', 'Investorenpräsentationen'),
+t('Lead', '20 / 1.5 · Regular', 'Einleitung, Zitate, FAQ-Fragen', '20px', '1.5', '400', '0', 'Wir geben euren Ideen den richtigen Spin.', 'none', 'rgba(255,255,255,0.72)'),
+t('Body', '17 / 1.6 · Regular', 'Fließtext', '17px', '1.6', '400', '0', 'Wir helfen Unternehmen und Gründern, Kapital für ihre Ideen einzusammeln.', 'none', 'rgba(255,255,255,0.72)'),
+t('Small', '14 / 1.5 · Medium', 'Meta, Pills', '14px', '1.5', '500', '0', '26. November 2024 · 10 min')
+
+],
+space: [
+{ v: '8px', use: 'Icon zu Text, Pills untereinander' },
+{ v: '16px', use: 'H2 zu Lead' },
+{ v: '24px', use: 'Abstand zwischen Karten, Text in Karten' },
+{ v: '32px', use: 'Innenabstand Karten' },
+{ v: '40px', use: 'Seitenrand, Hero-Text zu Buttons' },
+{ v: '56px', use: 'Abschnittskopf zu Inhalt' },
+{ v: '96px', use: 'Hero oben' },
+{ v: '128px', use: 'Abstand oben/unten pro Abschnitt' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
