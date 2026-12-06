@@ -134,7 +134,14 @@ window.PE_TRACKING = window.PE_TRACKING || {
   var placeholder=radios.length&&radios.every(function(r){return /\[(Datum|Date)/.test(r.closest('label').textContent)});
   if(radios.length){var fs=radios[0].closest('fieldset');
     if(placeholder){fs.innerHTML='<p style="margin:0;font-size:15px;line-height:1.5;color:rgba(27,27,30,.72)">'+(en?'Dates on request. Tell us when suits you and we will send you the next dates.':'Termine auf Anfrage. Sag uns, wann es dir passt, wir schicken dir die nächsten Termine.')+'</p>';radios=[]}
-    else{var paint=function(){radios.forEach(function(r){r.closest('label').style.borderColor=r.checked?'#FF5A1A':'rgba(27,27,30,0.2)'})};radios.forEach(function(r,i){r.checked=i===0;r.addEventListener('change',paint)});paint()}
+    else{var paint=function(){radios.forEach(function(r){r.closest('label').style.borderColor=r.checked?'#FF5A1A':'rgba(27,27,30,0.2)'})};radios.forEach(function(r,i){r.checked=i===0;r.addEventListener('change',paint)});paint();
+      fetch('/api/plaetze').then(function(x){return x.json()}).then(function(j){if(!j||!j.frei)return;var k=kurs.toLowerCase();
+        radios.forEach(function(r){var lab=r.closest('label'),sp=lab.querySelector('span span');if(!sp)return;var d=sp.textContent.trim().toLowerCase();
+          Object.keys(j.frei).forEach(function(key){var e=j.frei[key];if(e.frei==null)return;if(e.datum.map(function(x){return x.toLowerCase()}).indexOf(d)<0)return;if(!e.kurs.some(function(x){x=x.toLowerCase();return k.indexOf(x)>=0||x.indexOf(k)>=0}))return;
+            var note=document.createElement('span');note.style.cssText='display:block;font-size:13px;color:#FF5A1A;margin-top:2px';
+            if(e.frei<=0){r.disabled=true;r.checked=false;lab.style.opacity='.45';lab.style.cursor='not-allowed';note.textContent=en?'Fully booked':'Ausgebucht';sp.parentNode.appendChild(note)}
+            else if(e.frei<=5){note.textContent=en?('Only '+e.frei+' places left'):('Noch '+e.frei+' Plätze frei');sp.parentNode.appendChild(note)}})});
+        if(!radios.some(function(r){return r.checked})){var f=radios.filter(function(r){return !r.disabled})[0];if(f)f.checked=true}paint()}).catch(function(){})}
     var aside=fs.closest('aside')||fs.parentElement;
     aside.querySelectorAll('a').forEach(function(a){var t=a.textContent;var full=/Kurs buchen|Book (the|this|a)? ?course|Book course/i.test(t),mod=/Einzelmodul|single module/i.test(t);if(!full&&!mod)return;
       a.addEventListener('click',function(e){e.preventDefault();var r=radios.filter(function(x){return x.checked})[0];var termin=r?r.closest('label').querySelector('span span').textContent.trim():'';var p=new URLSearchParams({thema:'kurs',kurs:kurs,umfang:mod?(en?'Single module':'Einzelmodul'):(en?'Full course':'Ganzer Kurs')});if(termin)p.set('termin',termin);var fallback=function(){location.href=contact+'?'+p.toString()};
@@ -188,3 +195,5 @@ window.PE_TRACKING = window.PE_TRACKING || {
   else n.textContent=en?'This confirmation link has expired. Please request the template again.':'Dieser Bestätigungslink ist abgelaufen. Bitte fordere die Vorlage noch einmal an.';
   var x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label',en?'Close':'Schließen');x.style.cssText='position:absolute;right:10px;top:6px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer';x.onclick=function(){n.remove()};n.appendChild(x);document.body.appendChild(n);history.replaceState(null,'',location.pathname);
 })();
+/* YouTube erst nach Klick laden */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.yt-play');if(!b)return;var f=b.parentNode.querySelector('iframe[data-yt-src]');if(f){f.src=f.getAttribute('data-yt-src');f.removeAttribute('data-yt-src')}b.remove()});

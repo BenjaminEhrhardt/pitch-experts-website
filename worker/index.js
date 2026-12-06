@@ -151,6 +151,28 @@ async function stripe(env, path, params) {
   return j;
 }
 
+// Belegte Plätze je Termin aus Stripe (erfolgreiche Zahlungen, Menge = Betrag / Einzelpreis)
+async function bookedSeats(env, tk) {
+  const ck = tk.slice(0, -11); const c = COURSES[ck]; if (!c) return 0;
+  const q = encodeURIComponent(`status:'succeeded' AND metadata['termin']:'${tk}'`);
+  let n = 0, page = "";
+  for (let i = 0; i < 5; i++) {
+    const r = await stripe(env, `payment_intents/search?limit=100&query=${q}${page ? "&page=" + page : ""}`);
+    for (const pi of r.data || []) n += Math.round((pi.amount_received || pi.amount || 0) / c.price);
+    if (!r.has_more || !r.next_page) break; page = encodeURIComponent(r.next_page);
+  }
+  return n;
+}
+async function seats(request, env) {
+  if (!env.STRIPE_SECRET_KEY) return json({ ok: false }, 503);
+  const cache = caches.default; const key = new Request(new URL("/api/plaetze", request.url).toString());
+  const hit = await cache.match(key); if (hit) return hit;
+  const out = {};
+  await Promise.all(Object.keys(TERMINE).map(async (tk) => { const ck = tk.slice(0, -11); const c = COURSES[ck]; let f = null; try { f = Math.max(0, MAX_SEATS - await bookedSeats(env, tk)); } catch {} out[tk] = { frei: f, kurs: [c.de, c.en], datum: [fmtDate(tk.slice(-10), false), fmtDate(tk.slice(-10), true)] }; }));
+  const res = new Response(JSON.stringify({ ok: true, frei: out }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+  await cache.put(key, res.clone()); return res;
+}
+
 async function checkout(request, env) {
   if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
   if (!env.STRIPE_SECRET_KEY) return json({ ok: false, error: "not_configured" }, 503);
@@ -161,12 +183,15 @@ async function checkout(request, env) {
   const c = COURSES[ck]; const t = TERMINE[tk];
   const origin = new URL(request.url).origin; const page = origin + c.page[en ? 1 : 0];
   const times = t.s.map((s) => `${fmtTime(s[0])}–${fmtTime(s[1])}`).join(en ? " and " : " und ");
+  let free = MAX_SEATS; try { free = MAX_SEATS - await bookedSeats(env, tk); } catch (e) { console.log("seats", e.message); }
+  if (free <= 0) return json({ ok: false, error: "ausgebucht" }, 409);
+  const terms = origin + (en ? "/en/terms" : "/teilnahmebedingungen");
   const session = await stripe(env, "checkout/sessions", {
     mode: "payment",
     locale: en ? "en" : "de",
     line_items: { 0: {
       quantity: 1,
-      adjustable_quantity: { enabled: true, minimum: 1, maximum: MAX_SEATS },
+      adjustable_quantity: free > 1 ? { enabled: true, minimum: 1, maximum: Math.min(MAX_SEATS, free) } : { enabled: false },
       price_data: { currency: "eur", unit_amount: c.price, tax_behavior: "exclusive",
         product_data: { name: `${en ? c.en : c.de} – ${en ? "Live online course" : "Live-Online-Kurs"}`,
           description: `${fmtDate(tk.slice(-10), en)}, ${times} ${en ? "(CET/CEST), Microsoft Teams" : "Uhr, Microsoft Teams"}` } },
@@ -175,7 +200,11 @@ async function checkout(request, env) {
     tax_id_collection: { enabled: true },
     custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" }, 1: { key: "unternehmen", label: { type: "custom", custom: en ? "Company" : "Unternehmen" }, type: "text" } },
     invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, metadata: { termin: tk } } },
-    custom_text: { submit: { message: en
+    consent_collection: { terms_of_service: "required" },
+    custom_text: { terms_of_service_acceptance: { message: en
+      ? `I accept the [terms of participation](${terms}) and am booking on behalf of a company.`
+      : `Ich akzeptiere die [Teilnahmebedingungen](${terms}) und buche für ein Unternehmen.` },
+      submit: { message: en
       ? "Free cancellation up to 14 days before the course, after that the full price is due. You can always send a substitute or move once to a later date free of charge. The course runs with at least 5 participants."
       : "Kostenlose Stornierung bis 14 Tage vor dem Kurs, danach ist der volle Preis fällig. Eine Ersatzperson oder eine einmalige Umbuchung ist immer kostenlos. Der Kurs findet ab 5 Teilnehmenden statt." } },
     metadata: { termin: tk, kurs: ck, lang: en ? "en" : "de" },
@@ -374,6 +403,7 @@ export default {
     if (url.pathname === "/api/download/confirm") return await downloadConfirm(request, env);
     if (url.pathname === "/api/dl") return await downloadFile(request, env);
     if (url.pathname.startsWith("/dl-")) return new Response("Not found", { status: 404 });
+    if (url.pathname === "/api/plaetze") return await seats(request, env);
     if (url.pathname === "/api/checkout") {
       try { return await checkout(request, env); } catch (e) { console.error("checkout failed", e); return json({ ok: false, error: "checkout" }, 502); }
     }
