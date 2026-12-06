@@ -1,3 +1,72 @@
+/* ===== Einwilligung (Cookie-Banner) und Tracking =====
+   IDs eintragen, sobald vorhanden. Leere IDs = Dienst wird nicht geladen. */
+window.PE_TRACKING = window.PE_TRACKING || {
+  ga4: '',            // Google Analytics 4, z. B. 'G-XXXXXXXXXX'
+  ads: '',            // Google Ads, z. B. 'AW-1234567890'
+  adsLabels: { lead: '', download: '', purchase: '' }, // Conversion-Labels aus Google Ads
+  clarity: '',        // Microsoft Clarity Projekt-ID
+  linkedin: '',       // LinkedIn Insight Tag Partner-ID
+  cfBeacon: ''        // Cloudflare Web Analytics Token (ohne Cookies, läuft immer)
+};
+(function(){
+  var T=window.PE_TRACKING, en=document.documentElement.lang==='en', KEY='pe_consent', VER=1;
+  // Cloudflare Web Analytics: ohne Cookies, keine Einwilligung nötig
+  if(T.cfBeacon){var cf=document.createElement('script');cf.defer=true;cf.src='https://static.cloudflareinsights.com/beacon.min.js';cf.setAttribute('data-cf-beacon',JSON.stringify({token:T.cfBeacon}));document.head.appendChild(cf)}
+  function read(){try{var m=document.cookie.match(/(?:^|; )pe_consent=([^;]+)/);if(!m)return null;var c=JSON.parse(decodeURIComponent(m[1]));return c.v===VER?c:null}catch(e){return null}}
+  function save(c){c.v=VER;c.t=Date.now();document.cookie=KEY+'='+encodeURIComponent(JSON.stringify(c))+';path=/;max-age='+(182*86400)+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=window.gtag||gtag;
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});
+  var loaded={};
+  function load(src,cb){var s=document.createElement('script');s.async=true;s.src=src;if(cb)s.onload=cb;document.head.appendChild(s)}
+  function apply(c){
+    gtag('consent','update',{analytics_storage:c.s?'granted':'denied',ad_storage:c.m?'granted':'denied',ad_user_data:c.m?'granted':'denied',ad_personalization:c.m?'granted':'denied'});
+    if((c.s&&T.ga4)||(c.m&&T.ads)){if(!loaded.gtag){loaded.gtag=1;load('https://www.googletagmanager.com/gtag/js?id='+(T.ga4||T.ads));gtag('js',new Date())}
+      if(c.s&&T.ga4&&!loaded.ga4){loaded.ga4=1;gtag('config',T.ga4,{anonymize_ip:true})}
+      if(c.m&&T.ads&&!loaded.ads){loaded.ads=1;gtag('config',T.ads)}}
+    if(c.s&&T.clarity&&!loaded.clarity){loaded.clarity=1;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',T.clarity);window.clarity('consent')}
+    if(c.m&&T.linkedin&&!loaded.li){loaded.li=1;window._linkedin_partner_id=T.linkedin;window._linkedin_data_partner_ids=[T.linkedin];window.lintrk=window.lintrk||function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[];load('https://snap.licdn.com/li.lms-analytics/insight.min.js')}
+    window.PE_CONSENT=c;
+  }
+  // Ereignisse für Analytics/Ads (werden nur gesendet, wenn die Dienste geladen sind)
+  window.peTrack=function(name,params,conv){var c=window.PE_CONSENT||{};params=params||{};
+    if(c.s&&T.ga4)gtag('event',name,params);
+    if(c.m&&T.ads&&conv&&T.adsLabels[conv])gtag('event','conversion',Object.assign({send_to:T.ads+'/'+T.adsLabels[conv]},params.value?{value:params.value,currency:params.currency||'EUR'}:{}));
+    if(c.m&&T.linkedin&&conv&&window.lintrk)try{window.lintrk('track',{conversion_id:0})}catch(e){}
+  };
+  var L=en?{t:'Cookies and statistics',d:'We use necessary cookies to make the site work. With your consent, we also use Google Analytics, Microsoft Clarity, Google Ads and LinkedIn. This shows us which content helps and which ads work. You can change your choice at any time via “Cookie settings” at the bottom of every page.',more:'Privacy policy',href:'/en/privacy',acc:'Accept all',rej:'Reject',set:'Settings',save:'Save selection',nec:'Necessary',necd:'Needed for the site and to store your choice. Always active.',st:'Statistics',std:'Google Analytics and Microsoft Clarity: which pages are visited, where people click and scroll.',mk:'Marketing',mkd:'Google Ads and LinkedIn: measuring and targeting our ads.',link:'Cookie settings'}
+    :{t:'Cookies und Statistik',d:'Wir nutzen notwendige Cookies, damit die Seite funktioniert. Mit deiner Zustimmung setzen wir außerdem Google Analytics, Microsoft Clarity, Google Ads und LinkedIn ein. So sehen wir, welche Inhalte helfen und welche Werbung wirkt. Deine Auswahl kannst du jederzeit unten auf jeder Seite unter „Cookie-Einstellungen“ ändern.',more:'Datenschutzerklärung',href:'/datenschutz',acc:'Alle akzeptieren',rej:'Ablehnen',set:'Einstellungen',save:'Auswahl speichern',nec:'Notwendig',necd:'Für den Betrieb der Seite und um deine Auswahl zu speichern. Immer aktiv.',st:'Statistik',std:'Google Analytics und Microsoft Clarity: welche Seiten besucht werden, wo geklickt und gescrollt wird.',mk:'Marketing',mkd:'Google Ads und LinkedIn: Erfolg unserer Anzeigen messen und Anzeigen ausspielen.',link:'Cookie-Einstellungen'};
+  var css='.pe-cb{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;max-width:560px;margin-left:auto;background:#1B1B1E;color:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 16px 48px rgba(0,0,0,.35);font:400 15px/1.55 "Rethink Sans",system-ui,sans-serif}.pe-cb .pe-cb-h{margin:0 0 8px;font-size:19px!important;line-height:1.3;font-weight:600;letter-spacing:-.01em}.pe-cb p{margin:0 0 14px;color:rgba(255,255,255,.78)}.pe-cb a{color:#fff;text-decoration:underline}.pe-cb-b{display:flex;gap:10px;flex-wrap:wrap}.pe-cb-b button{flex:1 1 140px;height:46px;border-radius:999px;border:0;font:600 15px "Rethink Sans",system-ui,sans-serif;cursor:pointer}.pe-cb .acc,.pe-cb .rej{background:#FF5A1A;color:#fff}.pe-cb .set{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}.pe-cb-o{display:none;margin:4px 0 14px;border-top:1px solid rgba(255,255,255,.14)}.pe-cb.open .pe-cb-o{display:block}.pe-cb-r{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}.pe-cb-r input{margin-top:4px;width:18px;height:18px;accent-color:#FF5A1A;flex:none}.pe-cb-r b{display:block;font-weight:600}.pe-cb-r span{color:rgba(255,255,255,.7);font-size:14px}@media(max-width:600px){.pe-cb{left:8px;right:8px;bottom:8px;padding:18px 16px 14px;font-size:14px}.pe-cb-b button{flex:1 1 100%;height:44px}.pe-cb p{margin-bottom:12px}}';
+  function show(open){
+    var old=document.querySelector('.pe-cb');if(old)old.remove();
+    var c=read()||{s:false,m:false};
+    var st=document.getElementById('pe-cb-css');if(!st){st=document.createElement('style');st.id='pe-cb-css';st.textContent=css;document.head.appendChild(st)}
+    var d=document.createElement('div');d.className='pe-cb'+(open?' open':'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','false');d.setAttribute('aria-labelledby','pe-cb-t');
+    d.innerHTML='<div class="pe-cb-h" id="pe-cb-t">'+L.t+'</div><p>'+L.d+' <a href="'+L.href+'">'+L.more+'</a></p>'+
+      '<div class="pe-cb-o"><label class="pe-cb-r"><input type="checkbox" checked disabled><div><b>'+L.nec+'</b><span>'+L.necd+'</span></div></label>'+
+      '<label class="pe-cb-r"><input type="checkbox" name="s"'+(c.s?' checked':'')+'><div><b>'+L.st+'</b><span>'+L.std+'</span></div></label>'+
+      '<label class="pe-cb-r"><input type="checkbox" name="m"'+(c.m?' checked':'')+'><div><b>'+L.mk+'</b><span>'+L.mkd+'</span></div></label></div>'+
+      '<div class="pe-cb-b"><button type="button" class="rej">'+L.rej+'</button><button type="button" class="set">'+(open?L.save:L.set)+'</button><button type="button" class="acc">'+L.acc+'</button></div>';
+    document.body.appendChild(d);
+    function done(s,m){var n={s:!!s,m:!!m};save(n);apply(n);d.remove()}
+    d.querySelector('.acc').onclick=function(){done(1,1)};
+    d.querySelector('.rej').onclick=function(){done(0,0)};
+    d.querySelector('.set').onclick=function(){if(!d.classList.contains('open')){d.classList.add('open');this.textContent=L.save;return}done(d.querySelector('[name=s]').checked,d.querySelector('[name=m]').checked)};
+  }
+  window.peConsent=function(){show(true)};
+  var c=read();if(c)apply(c);else{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){show(false)});else show(false)}
+  // Link „Cookie-Einstellungen“ im Footer neben Datenschutz
+  function addLink(){document.querySelectorAll('a[href="/datenschutz"],a[href="/en/privacy"]').forEach(function(a){var p=a.parentElement;if(!p||p.querySelector('.pe-cl')||!/Impressum|Imprint/.test(p.textContent))return;var b=document.createElement('a');b.href='#';b.className='pe-cl';b.textContent=L.link;b.style.cssText=a.style.cssText;b.onclick=function(e){e.preventDefault();show(true)};p.appendChild(b)})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addLink);else addLink();
+  // Standard-Ereignisse
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a,button');if(!a)return;var h=a.getAttribute('href')||'';
+    if(/^mailto:/.test(h))window.peTrack('contact_email',{link_url:h});
+    else if(/^tel:/.test(h))window.peTrack('contact_phone',{link_url:h});
+    else if(a.classList.contains('btn')||a.classList.contains('kb-btn'))window.peTrack('cta_click',{cta_text:(a.textContent||'').trim().slice(0,60),page_path:location.pathname});
+    if(/Kurs buchen|Book (this |the )?course/i.test(a.textContent||'')&&a.closest('aside'))window.peTrack('begin_checkout',{item_name:(document.querySelector('h1')||{}).textContent});
+  },true);
+  if(/[?&]buchung=ok/.test(location.search)){var pr={498:/slidewriting|data|daten|essentials|powerpoint-schulung/,649:/storyl|storyt/,249:/online/};var v=0;for(var k in pr)if(pr[k].test(location.pathname))v=+k;setTimeout(function(){window.peTrack('purchase',{value:v,currency:'EUR',item_name:(document.querySelector('h1')||{}).textContent},'purchase')},1500)}
+})();
+
 /* Pitch Experts – kleine Zusatzfunktionen der Live-Seite */
 (function(){
   // Zähler "Kapital eingesammelt": zählt hoch, sobald er sichtbar ist
@@ -52,7 +121,7 @@
     var labels={};f.querySelectorAll('label.cf-l').forEach(function(l){var e=l.querySelector('[name]');if(e&&!e.disabled)labels[e.name]=(l.firstChild.textContent||l.textContent).replace('*','').trim()});data._labels=labels;
     var tr=f.querySelector('input[name=thema]:checked');data.thema_label=tr?tr.nextElementSibling.textContent:'';
     var b=f.querySelector('.cf-btn');b.disabled=true;b.textContent=f.dataset.sending;
-    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return {ok:false}})}).then(function(r){if(!r.ok)throw 0;f.hidden=true;var ok=document.querySelector('.cf-ok');ok.hidden=false;ok.scrollIntoView({block:'center',behavior:'smooth'})}).catch(function(){msg.textContent=f.dataset.err;msg.hidden=false;b.disabled=false;sync()});
+    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return {ok:false}})}).then(function(r){if(!r.ok)throw 0;window.peTrack&&window.peTrack('generate_lead',{lead_type:data.thema||'kontakt'},'lead');f.hidden=true;var ok=document.querySelector('.cf-ok');ok.hidden=false;ok.scrollIntoView({block:'center',behavior:'smooth'})}).catch(function(){msg.textContent=f.dataset.err;msg.hidden=false;b.disabled=false;sync()});
   });
 })();
 
@@ -108,7 +177,7 @@
     var g=function(n){var x=f.querySelector('[name='+n+']');return x?(x.type==='checkbox'?x.checked:x.value):''};
     var data={vorname:g('vorname'),email:g('email'),firma:g('firma'),position:g('position'),vorlage:g('vorlage')||(document.querySelector('[data-tb]')||{dataset:{}}).dataset.tb,newsletter:g('newsletter'),website:g('website'),lang:en?'en':'de',herkunft:(document.referrer||'')+' -> '+location.pathname+location.search};
     fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(r){
-      b.disabled=false;b.style.opacity='';if(!r.ok)throw 0;f.closest('.dl').classList.add('dl-done');
+      b.disabled=false;b.style.opacity='';if(!r.ok)throw 0;window.peTrack&&window.peTrack('generate_lead',{lead_type:'download',item_name:data.vorlage},'download');f.closest('.dl').classList.add('dl-done');
     }).catch(function(){b.disabled=false;b.style.opacity='';var m=f.querySelector('.dl-err');if(!m){m=document.createElement('p');m.className='dl-err';m.style.cssText='margin:6px 0 0;font-size:13px;color:#FF5A1A';f.appendChild(m)}m.textContent=en?'That did not work. Please try again or write to hello@pitch-experts.com.':'Das hat nicht geklappt. Bitte versuch es noch einmal oder schreib an hello@pitch-experts.com.'});
   },true);
   // Rückkehr aus der Bestätigungsmail

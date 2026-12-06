@@ -92,12 +92,12 @@ async function contact(request, env) {
 // ---------- Kursbuchung mit Stripe ----------
 // Öffentliche Kursdaten. Die Teams-Links stehen NICHT hier, sondern im Secret TEAMS_IDS (JSON: Termin -> Meeting-IDs je Session).
 const COURSES = {
-  essentials: { de: "PowerPoint Essentials", en: "PowerPoint Essentials", price: 49800, page: ["/praesentationstraining/powerpoint-schulung/", "/en/presentation-training/powerpoint-essentials/"] },
-  slidewriting: { de: "Slidewriting", en: "Slidewriting", price: 49800, page: ["/praesentationstraining/slidewriting/", "/en/presentation-training/slidewriting/"] },
-  daten: { de: "Daten & Diagramme", en: "Data & Charts", price: 49800, page: ["/praesentationstraining/data-storytelling/", "/en/presentation-training/data-storytelling/"] },
-  storylining: { de: "Storylining", en: "Storylining", price: 64900, page: ["/praesentationstraining/storylining/", "/en/presentation-training/storylining/"] },
-  storytelling: { de: "Storytelling", en: "Storytelling", price: 64900, page: ["/praesentationstraining/storytelling-workshop/", "/en/presentation-training/storytelling-workshop/"] },
-  online: { de: "Online präsentieren", en: "Presenting online", price: 24900, page: ["/praesentationstraining/online-praesentieren/", "/en/presentation-training/presenting-online/"] },
+  essentials: { de: "PowerPoint Essentials", en: "PowerPoint Essentials", price: 49800, page: ["/praesentationstraining/powerpoint-schulung", "/en/presentation-training/powerpoint-essentials"] },
+  slidewriting: { de: "Slidewriting", en: "Slidewriting", price: 49800, page: ["/praesentationstraining/slidewriting", "/en/presentation-training/slidewriting"] },
+  daten: { de: "Daten & Diagramme", en: "Data & Charts", price: 49800, page: ["/praesentationstraining/data-storytelling", "/en/presentation-training/data-storytelling"] },
+  storylining: { de: "Storylining", en: "Storylining", price: 64900, page: ["/praesentationstraining/storylining", "/en/presentation-training/storylining"] },
+  storytelling: { de: "Storytelling", en: "Storytelling", price: 64900, page: ["/praesentationstraining/storytelling-workshop", "/en/presentation-training/storytelling-workshop"] },
+  online: { de: "Online präsentieren", en: "Presenting online", price: 24900, page: ["/praesentationstraining/online-praesentieren", "/en/presentation-training/presenting-online"] },
 };
 const TERMINE = {"essentials-2027-04-06":{"s":[["2027-04-06T09:00","2027-04-06T10:30","E1"],["2027-04-06T15:30","2027-04-06T17:00","E2"]]},"slidewriting-2027-04-14":{"s":[["2027-04-14T09:00","2027-04-14T10:30","S1"],["2027-04-14T15:30","2027-04-14T17:00","S2"]]},"daten-2027-04-20":{"s":[["2027-04-20T09:00","2027-04-20T10:30","D1"],["2027-04-20T15:30","2027-04-20T17:00","D2"]]},"storylining-2027-04-28":{"s":[["2027-04-28T09:00","2027-04-28T12:00","L1+L2"],["2027-04-28T15:00","2027-04-28T16:30","L3"]]},"online-2027-04-27":{"s":[["2027-04-27T15:30","2027-04-27T17:00","O1"]]},"storytelling-2027-05-05":{"s":[["2027-05-05T09:00","2027-05-05T12:00","T1+T2"],["2027-05-05T15:00","2027-05-05T16:30","T3"]]},"essentials-2027-06-08":{"s":[["2027-06-08T09:00","2027-06-08T10:30","E1"],["2027-06-08T15:30","2027-06-08T17:00","E2"]]},"slidewriting-2027-06-16":{"s":[["2027-06-16T09:00","2027-06-16T10:30","S1"],["2027-06-16T15:30","2027-06-16T17:00","S2"]]},"daten-2027-06-22":{"s":[["2027-06-22T09:00","2027-06-22T10:30","D1"],["2027-06-22T15:30","2027-06-22T17:00","D2"]]},"storylining-2027-06-23":{"s":[["2027-06-23T09:00","2027-06-23T12:00","L1+L2"],["2027-06-23T15:00","2027-06-23T16:30","L3"]]},"online-2027-06-29":{"s":[["2027-06-29T15:30","2027-06-29T17:00","O1"]]},"storytelling-2027-06-30":{"s":[["2027-06-30T09:00","2027-06-30T12:00","T1+T2"],["2027-06-30T15:00","2027-06-30T16:30","T3"]]}};
 const MAX_SEATS = 20;
@@ -261,14 +261,14 @@ async function stripeWebhook(request, env) {
 // ---------- Kostenlose Vorlagen: Double-Opt-in und Download ----------
 const DL_DIR = "dl-29e8d2c1cb7a5c0380c9f740";
 const TOOLBOXES = {
-  "The Ultimate Chart Collection": { slug: "ultimate-chart-collection", parts: 2, file: "Pitch Experts - The Ultimate Chart Collection.pptx", page: ["/powerpoint-vorlagen/ultimate-chart-vorlage/", "/en/presentation-templates/ultimate-chart-template-for-powerpoint/"] },
-  "Financial Reporting": { slug: "financial-reporting", parts: 1, file: "Pitch Experts - Financial Reporting.pptx", page: ["/powerpoint-vorlagen/financial-reporting/", "/en/presentation-templates/financial-reporting/"] },
-  "Process Charts": { slug: "process-charts", parts: 1, file: "Pitch Experts - Process Charts.pptx", page: ["/powerpoint-vorlagen/prozessdiagramm/", "/en/presentation-templates/process-flow-chart/"] },
-  "Gantt Charts": { slug: "gantt-charts", parts: 1, file: "Pitch Experts - Gantt Charts.pptx", page: ["/powerpoint-vorlagen/gantt-diagramm/", "/en/presentation-templates/gantt-chart/"] },
-  "Consulting Toolbox": { slug: "consulting-toolbox", parts: 1, file: "Pitch Experts - Consulting Toolbox.pptx", page: ["/powerpoint-vorlagen/consulting-toolbox/", "/en/presentation-templates/consulting-toolbox/"] },
-  "Change Management": { slug: "change-management", parts: 1, file: "Pitch Experts - Change Management.pptx", page: ["/powerpoint-vorlagen/change-management/", "/en/presentation-templates/change-management/"] },
-  "OKR Toolbox": { slug: "okr-toolbox", parts: 2, file: "Pitch Experts - OKR Toolbox.pptx", page: ["/powerpoint-vorlagen/objectives-and-key-results/", "/en/presentation-templates/okr/"] },
-  "HR Management": { slug: "hr-management", parts: 1, file: "Pitch Experts - HR Management.pptx", page: ["/powerpoint-vorlagen/hr-management/", "/en/presentation-templates/hr-management/"] },
+  "The Ultimate Chart Collection": { slug: "ultimate-chart-collection", parts: 2, file: "Pitch Experts - The Ultimate Chart Collection.pptx", page: ["/powerpoint-vorlagen/ultimate-chart-vorlage", "/en/presentation-templates/ultimate-chart-template-for-powerpoint"] },
+  "Financial Reporting": { slug: "financial-reporting", parts: 1, file: "Pitch Experts - Financial Reporting.pptx", page: ["/powerpoint-vorlagen/financial-reporting", "/en/presentation-templates/financial-reporting"] },
+  "Process Charts": { slug: "process-charts", parts: 1, file: "Pitch Experts - Process Charts.pptx", page: ["/powerpoint-vorlagen/prozessdiagramm", "/en/presentation-templates/process-flow-chart"] },
+  "Gantt Charts": { slug: "gantt-charts", parts: 1, file: "Pitch Experts - Gantt Charts.pptx", page: ["/powerpoint-vorlagen/gantt-diagramm", "/en/presentation-templates/gantt-chart"] },
+  "Consulting Toolbox": { slug: "consulting-toolbox", parts: 1, file: "Pitch Experts - Consulting Toolbox.pptx", page: ["/powerpoint-vorlagen/consulting-toolbox", "/en/presentation-templates/consulting-toolbox"] },
+  "Change Management": { slug: "change-management", parts: 1, file: "Pitch Experts - Change Management.pptx", page: ["/powerpoint-vorlagen/change-management", "/en/presentation-templates/change-management"] },
+  "OKR Toolbox": { slug: "okr-toolbox", parts: 2, file: "Pitch Experts - OKR Toolbox.pptx", page: ["/powerpoint-vorlagen/objectives-and-key-results", "/en/presentation-templates/okr"] },
+  "HR Management": { slug: "hr-management", parts: 1, file: "Pitch Experts - HR Management.pptx", page: ["/powerpoint-vorlagen/hr-management", "/en/presentation-templates/hr-management"] },
 };
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const encPayload = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
@@ -316,7 +316,7 @@ async function downloadRequest(request, env) {
 async function downloadConfirm(request, env) {
   const url = new URL(request.url);
   const lead = await readSigned(env, url);
-  if (!lead || Date.now() - lead.ts > 14 * 864e5 || !TOOLBOXES[lead.t]) return Response.redirect(url.origin + "/powerpoint-vorlagen/?download=abgelaufen", 303);
+  if (!lead || Date.now() - lead.ts > 14 * 864e5 || !TOOLBOXES[lead.t]) return Response.redirect(url.origin + "/powerpoint-vorlagen?download=abgelaufen", 303);
   const tb = TOOLBOXES[lead.t]; const en = lead.l === "en";
   const dl = await signedUrl(env, url.origin, "/api/dl", { t: lead.t, ts: Date.now() });
   const already = request.headers.get("Sec-Purpose") || request.headers.get("Purpose"); // Link-Vorschau nicht doppelt zählen
