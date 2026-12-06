@@ -32,3 +32,55 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
   window.addEventListener('load',scan);window.addEventListener('resize',later);setTimeout(scan,1500);
 })();
+
+(function(){
+  // Kontaktformular: Themenwahl, Zusatzfelder, Versand
+  var f=document.querySelector('form.cf'); if(!f) return;
+  var q=new URLSearchParams(location.search);
+  function topic(){var r=f.querySelector('input[name=thema]:checked');return r?r.value:''}
+  function sync(){var t=topic();f.querySelectorAll('.cf-cond').forEach(function(g){var on=g.getAttribute('data-for')===t;g.hidden=!on;g.querySelectorAll('input,select,textarea').forEach(function(e){e.disabled=!on})});
+    var b=f.querySelector('.cf-btn');b.textContent=t==='kurs'?f.dataset.sendkurs:f.dataset.send;
+    var co=f.querySelector('.cf-colabel'),ci=f.querySelector('[name=unternehmen]');if(t==='kurs'){co.textContent=f.dataset.coreq;ci.setAttribute('data-req','')}else{co.textContent=f.dataset.co;ci.removeAttribute('data-req')}}
+  var want=q.get('thema')||q.get('topic');var first=f.querySelector('input[name=thema][value="'+(want||'')+'"]')||f.querySelector('input[name=thema][value=sonstiges]');first.checked=true;
+  f.querySelectorAll('input[name=thema]').forEach(function(r){r.addEventListener('change',sync)});sync();
+  ['kurs','termin','umfang'].forEach(function(k){var v=q.get(k);if(!v)return;var e=f.querySelector('[name='+k+']');if(!e)return;if(e.tagName==='SELECT'){[].forEach.call(e.options,function(o){if(o.textContent.trim().toLowerCase()===v.trim().toLowerCase())e.value=o.value})}else e.value=v});
+  f.addEventListener('input',function(e){e.target.classList&&e.target.classList.remove('cf-bad');var c=e.target.closest&&e.target.closest('.cf-check');c&&c.classList.remove('cf-bad')});
+  f.addEventListener('submit',function(ev){ev.preventDefault();var msg=f.querySelector('.cf-msg');msg.hidden=true;var bad=0;
+    f.querySelectorAll('[data-req]').forEach(function(e){if(e.disabled)return;var ok=e.type==='checkbox'?e.checked:(e.value.trim()!==''&&(e.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())));var box=e.type==='checkbox'?e.closest('.cf-check'):e;box.classList.toggle('cf-bad',!ok);if(!ok)bad++});
+    if(bad){msg.textContent=f.dataset.req;msg.hidden=false;var fb=f.querySelector('.cf-bad');fb&&fb.scrollIntoView({block:'center',behavior:'smooth'});return}
+    var data={lang:f.dataset.lang,seite:location.pathname,herkunft:document.referrer||''};new FormData(f).forEach(function(v,k){data[k]=v});
+    var labels={};f.querySelectorAll('label.cf-l').forEach(function(l){var e=l.querySelector('[name]');if(e&&!e.disabled)labels[e.name]=(l.firstChild.textContent||l.textContent).replace('*','').trim()});data._labels=labels;
+    var tr=f.querySelector('input[name=thema]:checked');data.thema_label=tr?tr.nextElementSibling.textContent:'';
+    var b=f.querySelector('.cf-btn');b.disabled=true;b.textContent=f.dataset.sending;
+    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return {ok:false}})}).then(function(r){if(!r.ok)throw 0;f.hidden=true;var ok=document.querySelector('.cf-ok');ok.hidden=false;ok.scrollIntoView({block:'center',behavior:'smooth'})}).catch(function(){msg.textContent=f.dataset.err;msg.hidden=false;b.disabled=false;sync()});
+  });
+})();
+
+(function(){
+  // Kursseiten: Terminwahl und Buchungslink
+  var radios=[].slice.call(document.querySelectorAll('input[type=radio][name=termin]'));
+  var en=document.documentElement.lang==='en';var contact=en?'/en/contact':'/kontakt';
+  var h1=document.querySelector('h1');var kurs=h1?h1.textContent.trim():'';
+  var placeholder=radios.length&&radios.every(function(r){return /\[(Datum|Date)/.test(r.closest('label').textContent)});
+  if(radios.length){var fs=radios[0].closest('fieldset');
+    if(placeholder){fs.innerHTML='<p style="margin:0;font-size:15px;line-height:1.5;color:rgba(27,27,30,.72)">'+(en?'Dates on request. Tell us when suits you and we will send you the next dates.':'Termine auf Anfrage. Sag uns, wann es dir passt, wir schicken dir die nächsten Termine.')+'</p>';radios=[]}
+    else{var paint=function(){radios.forEach(function(r){r.closest('label').style.borderColor=r.checked?'#FF5A1A':'rgba(27,27,30,0.2)'})};radios.forEach(function(r,i){r.checked=i===0;r.addEventListener('change',paint)});paint()}
+    var aside=fs.closest('aside')||fs.parentElement;
+    aside.querySelectorAll('a').forEach(function(a){var t=a.textContent;var full=/Kurs buchen|Book (the|this|a)? ?course|Book course/i.test(t),mod=/Einzelmodul|single module/i.test(t);if(!full&&!mod)return;
+      a.addEventListener('click',function(e){e.preventDefault();var r=radios.filter(function(x){return x.checked})[0];var p=new URLSearchParams({thema:'kurs',kurs:kurs,umfang:mod?(en?'Single module':'Einzelmodul'):(en?'Full course':'Ganzer Kurs')});if(r)p.set('termin',r.closest('label').querySelector('span span').textContent.trim());location.href=contact+'?'+p.toString()})});
+    aside.querySelectorAll('a').forEach(function(a){if(/Firmenseminar|company|team/i.test(a.textContent)&&!/buchen|book/i.test(a.textContent))a.href=contact+'?thema=training'});
+  }
+  // sticky Buchungsleiste unten
+  document.querySelectorAll('a').forEach(function(a){if(/^(Kurs buchen|Book (this |the )?course)$/i.test(a.textContent.trim())&&!a.closest('aside'))a.href=contact+'?thema=kurs&kurs='+encodeURIComponent(kurs)});
+})();
+
+(function(){
+  // Use-Case-Übersicht: Filter-Reiter
+  var data=window.__peTabs;var tabs=[].slice.call(document.querySelectorAll('[role=tablist] [role=tab]'));if(!data||!tabs.length)return;
+  var list=tabs[0].closest('[role=tablist]').nextElementSibling;var cards=[].slice.call(list.querySelectorAll(':scope > a'));
+  var sel=tabs.filter(function(t){return t.getAttribute('aria-selected')==='true'})[0]||tabs[0];var other=tabs.filter(function(t){return t!==sel})[0]||sel;
+  var on={b:sel.style.borderBottom,c:sel.style.color},off={b:other.style.borderBottom,c:other.style.color};
+  function pick(t){var hrefs=data[t.textContent.trim()]||[];tabs.forEach(function(x){var s=x===t;x.setAttribute('aria-selected',s?'true':'false');x.style.borderBottom=s?on.b:off.b;x.style.color=s?on.c:off.c});
+    cards.forEach(function(c){c.style.display=hrefs.indexOf(c.getAttribute('href'))>-1?'':'none'})}
+  tabs.forEach(function(t){t.addEventListener('click',function(){pick(t)})});
+})();
