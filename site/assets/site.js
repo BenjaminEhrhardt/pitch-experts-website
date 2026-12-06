@@ -88,3 +88,33 @@
     cards.forEach(function(c){c.style.display=hrefs.indexOf(c.getAttribute('href'))>-1?'':'none'})}
   tabs.forEach(function(t){t.addEventListener('click',function(){pick(t)})});
 })();
+
+(function(){
+  // Kostenlose Vorlagen: Formular an /api/download, Einwilligung, Rückmeldung
+  var en=document.documentElement.lang==='en';
+  document.querySelectorAll('.dl-f').forEach(function(f){
+    if(f.querySelector('[name=newsletter]'))return;
+    var l=document.createElement('label');l.className='dl-nl';l.style.cssText='display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:inherit;opacity:.75;cursor:pointer;margin:2px 0 4px';
+    l.innerHTML='<input type="checkbox" name="newsletter" style="margin-top:2px;accent-color:#FF5A1A;flex:none"><span>'+(en?'Yes, send me slide tips, new templates and course dates by email. You can unsubscribe at any time.':'Ja, schickt mir Folien-Tipps, neue Vorlagen und Kurstermine per E-Mail. Abmeldung jederzeit möglich.')+'</span>';
+    var hp=document.createElement('input');hp.type='text';hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    var b=f.querySelector('.dl-b');f.insertBefore(l,b);f.appendChild(hp);
+  });
+  document.querySelectorAll('.dl p, .dl div').forEach(function(p){if(p.children.length===0&&/Abmeldung jederzeit möglich\.$|unsubscribe at any time\.$/.test(p.textContent.trim())&&!p.closest('.dl-nl'))p.textContent=p.textContent.replace(/ ?Abmeldung jederzeit möglich\./,'').replace(/ ?You can unsubscribe at any time\./,'')});
+  document.addEventListener('submit',function(e){
+    var f=e.target.closest&&e.target.closest('.dl-f');if(!f)return;
+    e.preventDefault();e.stopPropagation();
+    if(!f.checkValidity()){f.reportValidity();return}
+    var b=f.querySelector('.dl-b');if(b.disabled)return;b.disabled=true;b.style.opacity='.6';
+    var g=function(n){var x=f.querySelector('[name='+n+']');return x?(x.type==='checkbox'?x.checked:x.value):''};
+    var data={vorname:g('vorname'),email:g('email'),firma:g('firma'),position:g('position'),vorlage:g('vorlage')||(document.querySelector('[data-tb]')||{dataset:{}}).dataset.tb,newsletter:g('newsletter'),website:g('website'),lang:en?'en':'de',herkunft:(document.referrer||'')+' -> '+location.pathname+location.search};
+    fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return{ok:false}})}).then(function(r){
+      b.disabled=false;b.style.opacity='';if(!r.ok)throw 0;f.closest('.dl').classList.add('dl-done');
+    }).catch(function(){b.disabled=false;b.style.opacity='';var m=f.querySelector('.dl-err');if(!m){m=document.createElement('p');m.className='dl-err';m.style.cssText='margin:6px 0 0;font-size:13px;color:#FF5A1A';f.appendChild(m)}m.textContent=en?'That did not work. Please try again or write to hello@pitch-experts.com.':'Das hat nicht geklappt. Bitte versuch es noch einmal oder schreib an hello@pitch-experts.com.'});
+  },true);
+  // Rückkehr aus der Bestätigungsmail
+  var q=new URLSearchParams(location.search);var st=q.get('download');if(!st)return;
+  var n=document.createElement('div');n.setAttribute('role','status');n.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:100;max-width:560px;width:calc(100% - 32px);box-sizing:border-box;background:#1B1B1E;color:#fff;border-radius:16px;padding:18px 44px 18px 22px;font:500 16px/1.5 "Rethink Sans",sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.25)';
+  if(st==='ok'&&q.get('dl')){n.innerHTML='<div>'+(en?'Thanks for confirming. Your download starts now. We have also sent you the link by email.':'Danke für die Bestätigung. Dein Download startet jetzt. Den Link haben wir dir auch per E-Mail geschickt.')+'</div><a href="" style="display:inline-block;margin-top:10px;color:#FF5A1A;font-weight:600;text-decoration:none">'+(en?'Start download manually →':'Download manuell starten →')+'</a>';n.querySelector('a').href=q.get('dl');setTimeout(function(){location.href=q.get('dl')},800)}
+  else n.textContent=en?'This confirmation link has expired. Please request the template again.':'Dieser Bestätigungslink ist abgelaufen. Bitte fordere die Vorlage noch einmal an.';
+  var x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label',en?'Close':'Schließen');x.style.cssText='position:absolute;right:10px;top:6px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer';x.onclick=function(){n.remove()};n.appendChild(x);document.body.appendChild(n);history.replaceState(null,'',location.pathname);
+})();

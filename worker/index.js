@@ -258,10 +258,120 @@ async function stripeWebhook(request, env) {
   return json({ ok: true });
 }
 
+// ---------- Kostenlose Vorlagen: Double-Opt-in und Download ----------
+const DL_DIR = "dl-29e8d2c1cb7a5c0380c9f740";
+const TOOLBOXES = {
+  "The Ultimate Chart Collection": { slug: "ultimate-chart-collection", parts: 2, file: "Pitch Experts - The Ultimate Chart Collection.pptx", page: ["/powerpoint-vorlagen/ultimate-chart-vorlage/", "/en/presentation-templates/ultimate-chart-template-for-powerpoint/"] },
+  "Financial Reporting": { slug: "financial-reporting", parts: 1, file: "Pitch Experts - Financial Reporting.pptx", page: ["/powerpoint-vorlagen/financial-reporting/", "/en/presentation-templates/financial-reporting/"] },
+  "Process Charts": { slug: "process-charts", parts: 1, file: "Pitch Experts - Process Charts.pptx", page: ["/powerpoint-vorlagen/prozessdiagramm/", "/en/presentation-templates/process-flow-chart/"] },
+  "Gantt Charts": { slug: "gantt-charts", parts: 1, file: "Pitch Experts - Gantt Charts.pptx", page: ["/powerpoint-vorlagen/gantt-diagramm/", "/en/presentation-templates/gantt-chart/"] },
+  "Consulting Toolbox": { slug: "consulting-toolbox", parts: 1, file: "Pitch Experts - Consulting Toolbox.pptx", page: ["/powerpoint-vorlagen/consulting-toolbox/", "/en/presentation-templates/consulting-toolbox/"] },
+  "Change Management": { slug: "change-management", parts: 1, file: "Pitch Experts - Change Management.pptx", page: ["/powerpoint-vorlagen/change-management/", "/en/presentation-templates/change-management/"] },
+  "OKR Toolbox": { slug: "okr-toolbox", parts: 2, file: "Pitch Experts - OKR Toolbox.pptx", page: ["/powerpoint-vorlagen/objectives-and-key-results/", "/en/presentation-templates/okr/"] },
+  "HR Management": { slug: "hr-management", parts: 1, file: "Pitch Experts - HR Management.pptx", page: ["/powerpoint-vorlagen/hr-management/", "/en/presentation-templates/hr-management/"] },
+};
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const encPayload = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+const decPayload = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+async function sign(env, data) {
+  const secret = env.DOWNLOAD_SECRET || ("dl:" + (env.RESEND_API_KEY || ""));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64u(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data))).slice(0, 32);
+}
+async function signedUrl(env, origin, path, payload) {
+  const p = encPayload(payload); return `${origin}${path}?p=${p}&s=${await sign(env, path + "|" + p)}`;
+}
+async function readSigned(env, url) {
+  const p = url.searchParams.get("p") || "", s = url.searchParams.get("s") || "";
+  if (!p || !s || s !== await sign(env, url.pathname + "|" + p)) return null;
+  try { return decPayload(p); } catch { return null; }
+}
+
+async function downloadRequest(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ ok: false, error: "origin" }, 403);
+  let d; try { d = await request.json(); } catch { return json({ ok: false, error: "json" }, 400); }
+  if (clean(d.website)) return json({ ok: true });
+  const email = clean(d.email, 200); const tb = TOOLBOXES[clean(d.vorlage, 80)] ? clean(d.vorlage, 80) : null;
+  if (!clean(d.vorname) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !tb) return json({ ok: false, error: "fields" }, 400);
+  if (!env.RESEND_API_KEY) return json({ ok: false, error: "mail_not_configured" }, 503);
+  const en = d.lang === "en";
+  const lead = { v: clean(d.vorname, 80), e: email, f: clean(d.firma, 120), p: clean(d.position, 120), t: tb, n: d.newsletter ? 1 : 0, l: en ? "en" : "de", h: clean(d.herkunft, 200), ts: Date.now() };
+  const link = await signedUrl(env, new URL(request.url).origin, "/api/download/confirm", lead);
+  const hi = en ? `Hello ${lead.v},` : `Hallo ${lead.v},`;
+  const body = en ? `please confirm your email address. Then we will send you the download link for "${tb}".` : `bitte bestätige kurz deine E-Mail-Adresse. Danach bekommst du den Download-Link für „${tb}“.`;
+  const btn = en ? "Confirm email and download" : "E-Mail bestätigen und herunterladen";
+  const note = en ? "If you did not request this, just ignore this email." : "Wenn du das nicht angefordert hast, ignoriere diese Mail einfach.";
+  const bye = en ? "Best regards\nBenjamin Ehrhardt\nPitch Experts" : "Viele Grüße\nBenjamin Ehrhardt\nPitch Experts";
+  await sendMail(env, {
+    from: "Pitch Experts <hello@pitch-experts.com>", to: [email], reply_to: "hello@pitch-experts.com",
+    subject: en ? `Please confirm: ${tb}` : `Bitte bestätigen: ${tb}`,
+    html: `<div style="font:15px/1.6 Arial,sans-serif;color:#1B1B1E"><p>${esc(hi)}</p><p>${esc(body)}</p><p><a href="${esc(link)}" style="display:inline-block;background:#FF5A1A;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:999px">${esc(btn)}</a></p><p style="color:#666;font-size:13px">${esc(note)}</p><p style="white-space:pre-line">${esc(bye)}</p></div>`,
+    text: `${hi}\n\n${body}\n\n${link}\n\n${note}\n\n${bye}`,
+  });
+  return json({ ok: true });
+}
+
+async function downloadConfirm(request, env) {
+  const url = new URL(request.url);
+  const lead = await readSigned(env, url);
+  if (!lead || Date.now() - lead.ts > 14 * 864e5 || !TOOLBOXES[lead.t]) return Response.redirect(url.origin + "/powerpoint-vorlagen/?download=abgelaufen", 303);
+  const tb = TOOLBOXES[lead.t]; const en = lead.l === "en";
+  const dl = await signedUrl(env, url.origin, "/api/dl", { t: lead.t, ts: Date.now() });
+  const already = request.headers.get("Sec-Purpose") || request.headers.get("Purpose"); // Link-Vorschau nicht doppelt zählen
+  if (!already) {
+    const hi = en ? `Hello ${lead.v},` : `Hallo ${lead.v},`;
+    const body = en ? `here is your download link for "${lead.t}". The link is valid for 30 days.` : `hier ist dein Download-Link für „${lead.t}“. Der Link ist 30 Tage gültig.`;
+    const tip = en ? "Would you like the slides in your corporate design? Just reply to this email." : "Du willst die Folien in eurem Corporate Design? Antworte einfach auf diese Mail.";
+    const bye = en ? "Best regards\nBenjamin Ehrhardt\nPitch Experts" : "Viele Grüße\nBenjamin Ehrhardt\nPitch Experts";
+    try {
+      await sendMail(env, {
+        from: "Pitch Experts <hello@pitch-experts.com>", to: [lead.e], reply_to: "hello@pitch-experts.com",
+        subject: en ? `Your download: ${lead.t}` : `Dein Download: ${lead.t}`,
+        html: `<div style="font:15px/1.6 Arial,sans-serif;color:#1B1B1E"><p>${esc(hi)}</p><p>${esc(body)}</p><p><a href="${esc(dl)}" style="display:inline-block;background:#FF5A1A;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:999px">${en ? "Download" : "Herunterladen"} (PowerPoint)</a></p><p>${esc(tip)}</p><p style="white-space:pre-line">${esc(bye)}</p></div>`,
+        text: `${hi}\n\n${body}\n\n${dl}\n\n${tip}\n\n${bye}`,
+      });
+      await sendMail(env, {
+        from: "Pitch Experts <hello@pitch-experts.com>", to: ["hello@pitch-experts.com"], reply_to: lead.e,
+        subject: `Download: ${lead.t} – ${lead.v}${lead.f ? ", " + lead.f : ""}`,
+        text: `Vorlage: ${lead.t}\nVorname: ${lead.v}\nE-Mail: ${lead.e}\nFirma: ${lead.f}\nPosition: ${lead.p}\nNewsletter-Einwilligung: ${lead.n ? "ja" : "nein"}\nSprache: ${en ? "Englisch" : "Deutsch"}\nHerkunft: ${lead.h}\nAngefordert: ${new Date(lead.ts).toISOString()}\nBestätigt: ${new Date().toISOString()}`,
+      });
+    } catch (e) { console.error("download mails failed", e); }
+  }
+  return Response.redirect(`${url.origin}${tb.page[en ? 1 : 0]}?download=ok&dl=${encodeURIComponent(dl)}`, 303);
+}
+
+async function downloadFile(request, env) {
+  const url = new URL(request.url);
+  const d = await readSigned(env, url);
+  if (!d || Date.now() - d.ts > 30 * 864e5 || !TOOLBOXES[d.t]) return new Response("Link abgelaufen oder ungültig. Bitte fordere die Vorlage auf pitch-experts.com neu an.", { status: 410, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const tb = TOOLBOXES[d.t];
+  const parts = [];
+  for (let i = 0; i < tb.parts; i++) {
+    const r = await env.ASSETS.fetch(new Request(`${url.origin}/${DL_DIR}/${tb.slug}.part${i}`));
+    if (!r.ok) return new Response("Datei nicht gefunden", { status: 404 });
+    parts.push(r);
+  }
+  const { readable, writable } = new TransformStream();
+  (async () => { for (const r of parts) await r.body.pipeTo(writable, { preventClose: true }); await writable.close(); })();
+  return new Response(readable, { headers: {
+    "Content-Type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "Content-Disposition": `attachment; filename="${tb.file.replace(/[^\x20-\x7E]/g, "")}"`,
+    "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex",
+  } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return json({ ok: true, mail: Boolean(env.RESEND_API_KEY), stripe: Boolean(env.STRIPE_SECRET_KEY), webhook: Boolean(env.STRIPE_WEBHOOK_SECRET), teams: Boolean(env.TEAMS_IDS) });
+    if (url.pathname === "/api/download") {
+      try { return await downloadRequest(request, env); } catch (e) { console.error("download failed", e); return json({ ok: false, error: "send" }, 502); }
+    }
+    if (url.pathname === "/api/download/confirm") return await downloadConfirm(request, env);
+    if (url.pathname === "/api/dl") return await downloadFile(request, env);
+    if (url.pathname.startsWith("/dl-")) return new Response("Not found", { status: 404 });
     if (url.pathname === "/api/checkout") {
       try { return await checkout(request, env); } catch (e) { console.error("checkout failed", e); return json({ ok: false, error: "checkout" }, 502); }
     }
