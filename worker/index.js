@@ -4,9 +4,9 @@
 const MAILBOX = { training: "training@pitch-experts.com", kurs: "training@pitch-experts.com" };
 const DEFAULT_MAILBOX = "hello@pitch-experts.com";
 const TOPICS = ["training", "kurs", "vorlage", "praesentation", "event", "sonstiges"];
-const ORDER = ["vorname", "nachname", "email", "telefon", "unternehmen", "kurs", "umfang", "termin", "anzahl", "ustid", "adresse", "b2b",
+const ORDER = ["vorname", "nachname", "email", "telefon", "unternehmen", "kurs", "umfang", "termin", "anzahl", "ustid", "adresse", "agb", "b2b",
   "teilnehmer", "format", "sprache", "zeitraum", "tool", "ci", "bis", "anlass", "deadline", "eventdatum", "nachricht"];
-const FALLBACK_LABEL = { vorname: "Vorname", nachname: "Nachname", email: "E-Mail", telefon: "Telefon", unternehmen: "Unternehmen", nachricht: "Nachricht", b2b: "Bucht als Unternehmen" };
+const FALLBACK_LABEL = { vorname: "Vorname", nachname: "Nachname", email: "E-Mail", telefon: "Telefon", unternehmen: "Unternehmen", nachricht: "Nachricht", b2b: "Bucht als Unternehmen", agb: "Teilnahmebedingungen akzeptiert" };
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (v, max = 4000) => String(v ?? "").replace(/\r/g, "").trim().slice(0, max);
@@ -34,7 +34,7 @@ async function contact(request, env) {
   const email = clean(d.email, 200);
   if (!clean(d.vorname) || !clean(d.nachname) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !d.datenschutz)
     return json({ ok: false, error: "fields" }, 400);
-  if (thema === "kurs" && (!clean(d.unternehmen) || !clean(d.adresse) || !clean(d.kurs) || !d.b2b))
+  if (thema === "kurs" && (!clean(d.adresse) || !clean(d.kurs) || !(d.agb || d.b2b)))
     return json({ ok: false, error: "fields" }, 400);
   if (!env.RESEND_API_KEY) return json({ ok: false, error: "mail_not_configured" }, 503);
 
@@ -198,12 +198,12 @@ async function checkout(request, env) {
     } },
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
-    custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" }, 1: { key: "unternehmen", label: { type: "custom", custom: en ? "Company" : "Unternehmen" }, type: "text" } },
+    custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" }, 1: { key: "unternehmen", label: { type: "custom", custom: en ? "Company (if booking for a company)" : "Unternehmen (falls für eine Firma)" }, type: "text", optional: true } },
     invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, metadata: { termin: tk } } },
     consent_collection: { terms_of_service: "required" },
     custom_text: { terms_of_service_acceptance: { message: en
-      ? `I accept the [terms of participation](${terms}) and am booking on behalf of a company.`
-      : `Ich akzeptiere die [Teilnahmebedingungen](${terms}) und buche für ein Unternehmen.` },
+      ? `I accept the [terms of participation](${terms}) and have read the information on the right of withdrawal. If the course starts within the withdrawal period, I request that it begins as scheduled.`
+      : `Ich akzeptiere die [Teilnahmebedingungen](${terms}) und habe die Widerrufsbelehrung gelesen. Beginnt der Kurs innerhalb der Widerrufsfrist, verlange ich, dass er wie geplant stattfindet.` },
       submit: { message: en
       ? "Free cancellation up to 14 days before the course, after that the full price is due. You can always send a substitute or move once to a later date free of charge. The course runs with at least 5 participants."
       : "Kostenlose Stornierung bis 14 Tage vor dem Kurs, danach ist der volle Preis fällig. Eine Ersatzperson oder eine einmalige Umbuchung ist immer kostenlos. Der Kurs findet ab 5 Teilnehmenden statt." } },
