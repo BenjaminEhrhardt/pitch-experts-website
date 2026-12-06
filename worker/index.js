@@ -171,7 +171,7 @@ async function checkout(request, env) {
     } },
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
-    custom_fields: { 0: { key: "unternehmen", label: { type: "custom", custom: en ? "Company" : "Unternehmen" }, type: "text" } },
+    custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" }, 1: { key: "unternehmen", label: { type: "custom", custom: en ? "Company" : "Unternehmen" }, type: "text" } },
     invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, metadata: { termin: tk } } },
     custom_text: { submit: { message: en
       ? "Free cancellation up to 14 days before the course, after that the full price is due. You can always send a substitute or move once to a later date free of charge. The course runs with at least 5 participants."
@@ -205,7 +205,8 @@ async function sendBooking(env, s) {
   const tk = s.metadata && s.metadata.termin; const t = TERMINE[tk]; if (!t) throw new Error("unknown termin " + tk);
   const ck = s.metadata.kurs; const c = COURSES[ck]; const en = s.metadata.lang === "en";
   const ids = JSON.parse(env.TEAMS_IDS || "{}")[tk] || [];
-  const cd = s.customer_details || {}; const email = cd.email; const name = cd.name || "";
+  const cd = s.customer_details || {}; const email = cd.email;
+  const name = ((s.custom_fields || []).find((f) => f.key === "teilnehmer") || {}).text?.value || cd.individual_name || "";
   const company = ((s.custom_fields || []).find((f) => f.key === "unternehmen") || {}).text?.value || "";
   let qty = 1;
   try { const li = await stripe(env, `checkout/sessions/${s.id}/line_items`); qty = li.data?.[0]?.quantity || 1; } catch (e) { console.error(e); }
