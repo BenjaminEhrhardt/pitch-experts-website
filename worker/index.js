@@ -89,10 +89,184 @@ async function contact(request, env) {
   return json({ ok: true });
 }
 
+// ---------- Kursbuchung mit Stripe ----------
+// Öffentliche Kursdaten. Die Teams-Links stehen NICHT hier, sondern im Secret TEAMS_IDS (JSON: Termin -> Meeting-IDs je Session).
+const COURSES = {
+  essentials: { de: "PowerPoint Essentials", en: "PowerPoint Essentials", price: 49800, page: ["/praesentationstraining/powerpoint-schulung/", "/en/presentation-training/powerpoint-essentials/"] },
+  slidewriting: { de: "Slidewriting", en: "Slidewriting", price: 49800, page: ["/praesentationstraining/slidewriting/", "/en/presentation-training/slidewriting/"] },
+  daten: { de: "Daten & Diagramme", en: "Data & Charts", price: 49800, page: ["/praesentationstraining/data-storytelling/", "/en/presentation-training/data-storytelling/"] },
+  storylining: { de: "Storylining", en: "Storylining", price: 64900, page: ["/praesentationstraining/storylining/", "/en/presentation-training/storylining/"] },
+  storytelling: { de: "Storytelling", en: "Storytelling", price: 64900, page: ["/praesentationstraining/storytelling-workshop/", "/en/presentation-training/storytelling-workshop/"] },
+  online: { de: "Online präsentieren", en: "Presenting online", price: 24900, page: ["/praesentationstraining/online-praesentieren/", "/en/presentation-training/presenting-online/"] },
+};
+const TERMINE = {"essentials-2027-04-06":{"s":[["2027-04-06T09:00","2027-04-06T10:30","E1"],["2027-04-06T15:30","2027-04-06T17:00","E2"]]},"slidewriting-2027-04-14":{"s":[["2027-04-14T09:00","2027-04-14T10:30","S1"],["2027-04-14T15:30","2027-04-14T17:00","S2"]]},"daten-2027-04-20":{"s":[["2027-04-20T09:00","2027-04-20T10:30","D1"],["2027-04-20T15:30","2027-04-20T17:00","D2"]]},"storylining-2027-04-28":{"s":[["2027-04-28T09:00","2027-04-28T12:00","L1+L2"],["2027-04-28T15:00","2027-04-28T16:30","L3"]]},"online-2027-04-27":{"s":[["2027-04-27T15:30","2027-04-27T17:00","O1"]]},"storytelling-2027-05-05":{"s":[["2027-05-05T09:00","2027-05-05T12:00","T1+T2"],["2027-05-05T15:00","2027-05-05T16:30","T3"]]},"essentials-2027-06-08":{"s":[["2027-06-08T09:00","2027-06-08T10:30","E1"],["2027-06-08T15:30","2027-06-08T17:00","E2"]]},"slidewriting-2027-06-16":{"s":[["2027-06-16T09:00","2027-06-16T10:30","S1"],["2027-06-16T15:30","2027-06-16T17:00","S2"]]},"daten-2027-06-22":{"s":[["2027-06-22T09:00","2027-06-22T10:30","D1"],["2027-06-22T15:30","2027-06-22T17:00","D2"]]},"storylining-2027-06-23":{"s":[["2027-06-23T09:00","2027-06-23T12:00","L1+L2"],["2027-06-23T15:00","2027-06-23T16:30","L3"]]},"online-2027-06-29":{"s":[["2027-06-29T15:30","2027-06-29T17:00","O1"]]},"storytelling-2027-06-30":{"s":[["2027-06-30T09:00","2027-06-30T12:00","T1+T2"],["2027-06-30T15:00","2027-06-30T16:30","T3"]]}};
+const MAX_SEATS = 20;
+const MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmtDate = (iso, en) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return en ? `${d} ${MONTHS_EN[m - 1]} ${y}` : `${d}. ${MONTHS_DE[m - 1]} ${y}`; };
+const fmtTime = (iso) => iso.slice(11, 16);
+
+function courseKey(name) {
+  const n = String(name || "").toLowerCase();
+  for (const [k, c] of Object.entries(COURSES)) if (n === c.de.toLowerCase() || n === c.en.toLowerCase()) return k;
+  return null;
+}
+function terminKey(course, label) {
+  const l = String(label || "").trim().toLowerCase();
+  for (const k of Object.keys(TERMINE)) {
+    if (!k.startsWith(course + "-")) continue;
+    const iso = k.slice(course.length + 1);
+    if (fmtDate(iso, false).toLowerCase() === l || fmtDate(iso, true).toLowerCase() === l) return k;
+  }
+  return null;
+}
+
+// Berliner Ortszeit -> UTC (Sommerzeit: letzter Sonntag im März bis letzter Sonntag im Oktober)
+function berlinToUtc(local) {
+  const [y, mo, d, h, mi] = local.match(/\d+/g).map(Number);
+  const lastSun = (m) => { const t = new Date(Date.UTC(y, m + 1, 0)); return t.getUTCDate() - t.getUTCDay(); };
+  const t = Date.UTC(y, mo - 1, d, h, mi);
+  const dstStart = Date.UTC(y, 2, lastSun(2), 2), dstEnd = Date.UTC(y, 9, lastSun(9), 3);
+  return new Date(t - ((t >= dstStart && t < dstEnd) ? 2 : 1) * 3600000);
+}
+const icsTime = (dt) => dt.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+
+async function stripe(env, path, params) {
+  const body = new URLSearchParams();
+  const add = (pre, v) => {
+    if (v === undefined || v === null) return;
+    if (typeof v === "object") { for (const [k, x] of Object.entries(v)) add(pre ? `${pre}[${k}]` : k, x); }
+    else body.append(pre, String(v));
+  };
+  add("", params);
+  const r = await fetch("https://api.stripe.com/v1/" + path, {
+    method: params ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, ...(params ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+    body: params ? body : undefined,
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`stripe ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
+  return j;
+}
+
+async function checkout(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
+  if (!env.STRIPE_SECRET_KEY) return json({ ok: false, error: "not_configured" }, 503);
+  let d; try { d = await request.json(); } catch { return json({ ok: false, error: "json" }, 400); }
+  const en = d.lang === "en";
+  const ck = courseKey(d.kurs); const tk = ck && terminKey(ck, d.termin);
+  if (!ck || !tk) return json({ ok: false, error: "termin" }, 400);
+  const c = COURSES[ck]; const t = TERMINE[tk];
+  const origin = new URL(request.url).origin; const page = origin + c.page[en ? 1 : 0];
+  const times = t.s.map((s) => `${fmtTime(s[0])}–${fmtTime(s[1])}`).join(en ? " and " : " und ");
+  const session = await stripe(env, "checkout/sessions", {
+    mode: "payment",
+    locale: en ? "en" : "de",
+    line_items: { 0: {
+      quantity: 1,
+      adjustable_quantity: { enabled: true, minimum: 1, maximum: MAX_SEATS },
+      price_data: { currency: "eur", unit_amount: c.price, tax_behavior: "exclusive",
+        product_data: { name: `${en ? c.en : c.de} – ${en ? "Live online course" : "Live-Online-Kurs"}`,
+          description: `${fmtDate(tk.slice(-10), en)}, ${times} ${en ? "(CET/CEST), Microsoft Teams" : "Uhr, Microsoft Teams"}` } },
+    } },
+    billing_address_collection: "required",
+    tax_id_collection: { enabled: true },
+    custom_fields: { 0: { key: "unternehmen", label: { type: "custom", custom: en ? "Company" : "Unternehmen" }, type: "text" } },
+    invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, metadata: { termin: tk } } },
+    custom_text: { submit: { message: en
+      ? "Free cancellation up to 14 days before the course, after that the full price is due. You can always send a substitute or move once to a later date free of charge. The course runs with at least 5 participants."
+      : "Kostenlose Stornierung bis 14 Tage vor dem Kurs, danach ist der volle Preis fällig. Eine Ersatzperson oder eine einmalige Umbuchung ist immer kostenlos. Der Kurs findet ab 5 Teilnehmenden statt." } },
+    metadata: { termin: tk, kurs: ck, lang: en ? "en" : "de" },
+    payment_intent_data: { description: `${c.de} ${tk.slice(-10)}`, metadata: { termin: tk } },
+    success_url: page + "?buchung=ok",
+    cancel_url: page,
+  });
+  return json({ ok: true, url: session.url });
+}
+
+async function verifyStripe(request, secret) {
+  const sig = request.headers.get("Stripe-Signature") || "";
+  const body = await request.text();
+  const parts = Object.fromEntries(sig.split(",").map((p) => p.split("=")).filter((p) => p.length === 2).map(([a, b]) => [a, b]));
+  const v1 = sig.split(",").filter((p) => p.startsWith("v1=")).map((p) => p.slice(3));
+  if (!parts.t || !v1.length) return null;
+  if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 600) return null;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t}.${body}`));
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return v1.includes(hex) ? JSON.parse(body) : null;
+}
+
+function teamsUrl(id) {
+  return `https://teams.microsoft.com/l/meetup-join/19%3ameeting_${id}%40thread.v2/0?context=%7b%22Tid%22%3a%223d5a9a67-ba9d-41ec-916f-3ce911e34359%22%2c%22Oid%22%3a%2285c264bb-4b11-49ba-85ee-5ad5932322d9%22%7d`;
+}
+
+async function sendBooking(env, s) {
+  const tk = s.metadata && s.metadata.termin; const t = TERMINE[tk]; if (!t) throw new Error("unknown termin " + tk);
+  const ck = s.metadata.kurs; const c = COURSES[ck]; const en = s.metadata.lang === "en";
+  const ids = JSON.parse(env.TEAMS_IDS || "{}")[tk] || [];
+  const cd = s.customer_details || {}; const email = cd.email; const name = cd.name || "";
+  const company = ((s.custom_fields || []).find((f) => f.key === "unternehmen") || {}).text?.value || "";
+  let qty = 1;
+  try { const li = await stripe(env, `checkout/sessions/${s.id}/line_items`); qty = li.data?.[0]?.quantity || 1; } catch (e) { console.error(e); }
+  const title = en ? c.en : c.de;
+  const sessions = t.s.map((x, i) => ({ start: x[0], end: x[1], modul: x[2], url: ids[i] ? teamsUrl(ids[i]) : "" }));
+  const lines = sessions.map((x) => `${fmtDate(x.start, en)}, ${fmtTime(x.start)}–${fmtTime(x.end)}${en ? " (CET/CEST)" : " Uhr"} · ${x.modul}`);
+
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pitch Experts//Kurs//DE", "METHOD:PUBLISH",
+    ...sessions.flatMap((x, i) => ["BEGIN:VEVENT", `UID:${tk}-${i}@pitch-experts.com`, `DTSTAMP:${icsTime(new Date())}`,
+      `DTSTART:${icsTime(berlinToUtc(x.start))}`, `DTEND:${icsTime(berlinToUtc(x.end))}`,
+      `SUMMARY:Pitch Experts – ${title} (${x.modul})`, `LOCATION:Microsoft Teams`,
+      `DESCRIPTION:${(en ? "Join on Microsoft Teams: " : "Teilnehmen über Microsoft Teams: ") + x.url}`, `URL:${x.url}`, "END:VEVENT"]),
+    "END:VCALENDAR"].map((l) => { const out = []; let x = l; while (x.length > 74) { out.push(x.slice(0, 74)); x = " " + x.slice(74); } out.push(x); return out.join("\r\n"); }).join("\r\n");
+  const b64 = btoa(unescape(encodeURIComponent(ics)));
+
+  const hi = en ? `Hello${name ? " " + name.split(" ")[0] : ""},` : `Hallo${name ? " " + name.split(" ")[0] : ""},`;
+  const intro = en
+    ? `thank you for booking ${title}. Your payment has arrived. Here are the dates and the Teams links. The calendar file is attached.`
+    : `danke für deine Buchung von ${title}. Deine Zahlung ist angekommen. Hier sind die Termine und die Teams-Links. Die Kalenderdatei hängt an.`;
+  const seats = qty > 1 ? (en ? `You booked ${qty} seats. Please forward this email to the other participants.` : `Du hast ${qty} Plätze gebucht. Bitte leite diese Mail an die anderen Teilnehmenden weiter.`) : "";
+  const prep = en
+    ? "You need PowerPoint on your computer for the exercises. We will send you the exercise template a few days before the course. You will receive the invoice from Stripe in a separate email."
+    : "Für die Übungen brauchst du PowerPoint auf deinem Rechner. Die Übungsvorlage schicken wir dir ein paar Tage vor dem Kurs. Die Rechnung bekommst du von Stripe in einer eigenen Mail.";
+  const bye = en ? "Best regards\nBenjamin Ehrhardt\nPitch Experts" : "Viele Grüße\nBenjamin Ehrhardt\nPitch Experts";
+  const linkHtml = sessions.map((x, i) => `<p style="margin:0 0 12px"><strong>${esc(lines[i])}</strong><br>${x.url ? `<a href="${esc(x.url)}">${en ? "Join on Microsoft Teams" : "Über Microsoft Teams teilnehmen"}</a>` : (en ? "Link follows" : "Link folgt")}</p>`).join("");
+  const from = `Pitch Experts <training@pitch-experts.com>`;
+  await sendMail(env, {
+    from, to: [email], reply_to: "training@pitch-experts.com",
+    subject: en ? `Your booking: ${title}, ${fmtDate(sessions[0].start, true)}` : `Deine Buchung: ${title}, ${fmtDate(sessions[0].start, false)}`,
+    html: `<div style="font:15px/1.6 Arial,sans-serif;color:#1B1B1E"><p>${esc(hi)}</p><p>${esc(intro)}</p>${linkHtml}${seats ? `<p>${esc(seats)}</p>` : ""}<p>${esc(prep)}</p><p style="white-space:pre-line">${esc(bye)}</p></div>`,
+    text: `${hi}\n\n${intro}\n\n${sessions.map((x, i) => lines[i] + "\n" + x.url).join("\n\n")}\n\n${seats ? seats + "\n\n" : ""}${prep}\n\n${bye}`,
+    attachments: [{ filename: `${ck}-${tk.slice(-10)}.ics`, content: b64 }],
+  });
+  await sendMail(env, {
+    from, to: ["training@pitch-experts.com"], reply_to: email,
+    subject: `Bezahlte Buchung: ${c.de} ${fmtDate(tk.slice(-10), false)} – ${qty} Platz/Plätze – ${company || name}`,
+    text: `Kurs: ${c.de}\nTermin: ${lines.join(" | ")}\nPlätze: ${qty}\nName: ${name}\nE-Mail: ${email}\nUnternehmen: ${company}\nBetrag: ${(s.amount_total / 100).toFixed(2)} ${String(s.currency).toUpperCase()}\nStripe: ${s.id}${s.livemode ? "" : "\n(Testmodus)"}`,
+  });
+}
+
+async function stripeWebhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return json({ ok: false, error: "not_configured" }, 503);
+  const ev = await verifyStripe(request, env.STRIPE_WEBHOOK_SECRET);
+  if (!ev) return json({ ok: false, error: "signature" }, 400);
+  const s = ev.data && ev.data.object;
+  if ((ev.type === "checkout.session.completed" && s.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded") {
+    await sendBooking(env, s);
+  }
+  return json({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/health") return json({ ok: true, mail: Boolean(env.RESEND_API_KEY) });
+    if (url.pathname === "/api/health") return json({ ok: true, mail: Boolean(env.RESEND_API_KEY), stripe: Boolean(env.STRIPE_SECRET_KEY), webhook: Boolean(env.STRIPE_WEBHOOK_SECRET), teams: Boolean(env.TEAMS_IDS) });
+    if (url.pathname === "/api/checkout") {
+      try { return await checkout(request, env); } catch (e) { console.error("checkout failed", e); return json({ ok: false, error: "checkout" }, 502); }
+    }
+    if (url.pathname === "/api/stripe-webhook") {
+      try { return await stripeWebhook(request, env); } catch (e) { console.error("webhook failed", e); return json({ ok: false, error: "webhook" }, 500); }
+    }
     if (url.pathname === "/api/contact") {
       try { return await contact(request, env); } catch (e) { console.error("contact failed", e); return json({ ok: false, error: "send" }, 502); }
     }
