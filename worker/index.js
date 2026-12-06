@@ -157,8 +157,8 @@ async function bookedSeats(env, tk) {
   const q = encodeURIComponent(`status:'succeeded' AND metadata['termin']:'${tk}'`);
   let n = 0, page = "";
   for (let i = 0; i < 5; i++) {
-    const r = await stripe(env, `payment_intents/search?limit=100&query=${q}${page ? "&page=" + page : ""}`);
-    for (const pi of r.data || []) n += Math.round((pi.amount_received || pi.amount || 0) / c.price);
+    const r = await stripe(env, `payment_intents/search?limit=100&expand[]=data.latest_charge&query=${q}${page ? "&page=" + page : ""}`);
+    for (const pi of r.data || []) { const ch = pi.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge : null; if (ch && ch.refunded) continue; n += Math.round((pi.amount_received || pi.amount || 0) / c.price); }
     if (!r.has_more || !r.next_page) break; page = encodeURIComponent(r.next_page);
   }
   return n;
@@ -173,6 +173,8 @@ async function seats(request, env) {
   await cache.put(key, res.clone()); return res;
 }
 
+const INVOICE_FOOTER_DE = "Pitch Experts Kft. · Király utca 26, 1061 Budapest, Ungarn · Geschäftsführer: Benjamin Ehrhardt\nSteuernummer: 32976764-2-42 · USt-IdNr.: HU32976764\nFragen zur Rechnung: billing@pitch-experts.com";
+const INVOICE_FOOTER_EN = "Pitch Experts Kft. · Király utca 26, 1061 Budapest, Hungary · Managing Director: Benjamin Ehrhardt\nTax number: 32976764-2-42 · VAT ID: HU32976764\nQuestions about this invoice: billing@pitch-experts.com";
 async function checkout(request, env) {
   if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
   if (!env.STRIPE_SECRET_KEY) return json({ ok: false, error: "not_configured" }, 503);
@@ -198,8 +200,8 @@ async function checkout(request, env) {
     } },
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
-    custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" }, 1: { key: "unternehmen", label: { type: "custom", custom: en ? "Company (if booking for a company)" : "Unternehmen (falls für eine Firma)" }, type: "text", optional: true } },
-    invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, metadata: { termin: tk } } },
+    custom_fields: { 0: { key: "teilnehmer", label: { type: "custom", custom: en ? "Participant (first and last name)" : "Teilnehmer (Vor- und Nachname)" }, type: "text" } },
+    invoice_creation: { enabled: true, invoice_data: { description: `${en ? c.en : c.de}, ${fmtDate(tk.slice(-10), en)}`, footer: en ? INVOICE_FOOTER_EN : INVOICE_FOOTER_DE, metadata: { termin: tk } } },
     consent_collection: { terms_of_service: "required" },
     custom_text: { terms_of_service_acceptance: { message: en
       ? `I accept the [terms of participation](${terms}) and have read the information on the right of withdrawal. If the course starts within the withdrawal period, I request that it begins as scheduled.`
@@ -238,7 +240,7 @@ async function sendBooking(env, s) {
   const ids = JSON.parse(env.TEAMS_IDS || "{}")[TEAMS_ALIAS[tk] || tk] || [];
   const cd = s.customer_details || {}; const email = cd.email;
   const name = ((s.custom_fields || []).find((f) => f.key === "teilnehmer") || {}).text?.value || cd.individual_name || "";
-  const company = ((s.custom_fields || []).find((f) => f.key === "unternehmen") || {}).text?.value || "";
+  const company = ((s.custom_fields || []).find((f) => f.key === "unternehmen") || {}).text?.value || cd.business_name || ((cd.tax_ids || []).length ? cd.name : "") || "";
   let qty = 1;
   try { const li = await stripe(env, `checkout/sessions/${s.id}/line_items`); qty = li.data?.[0]?.quantity || 1; } catch (e) { console.error(e); }
   const title = en ? c.en : c.de;

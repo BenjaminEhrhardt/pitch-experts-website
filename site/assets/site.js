@@ -199,3 +199,31 @@ window.PE_TRACKING = window.PE_TRACKING || {
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.yt-play');if(!b)return;var f=b.parentNode.querySelector('iframe[data-yt-src]');if(f){f.src=f.getAttribute('data-yt-src');f.removeAttribute('data-yt-src')}b.remove()});
 /* Mobil: kleine Textlinks bekommen eine größere Tippfläche */
 (function(){if(!window.matchMedia||!matchMedia('(max-width:820px)').matches)return;var run=function(){document.querySelectorAll('a,button').forEach(function(e){if(e.closest('p,li,footer,nav,label,.pe-cb'))return;var r=e.getBoundingClientRect();if(r.height>0&&r.height<32&&e.textContent.trim()){var cs=getComputedStyle(e);if(cs.display==='inline')e.style.display='inline-block';var mt=parseFloat(cs.marginTop)||0,mb=parseFloat(cs.marginBottom)||0;e.style.paddingTop='10px';e.style.paddingBottom='10px';e.style.marginTop=(mt-10)+'px';e.style.marginBottom=(mb-10)+'px'}})};if(document.readyState==='complete')run();else window.addEventListener('load',run)})();
+
+/* Sprachhinweis: zeigt Besuchern mit anderer Browsersprache einen Link zur passenden Fassung. Keine automatische Umleitung (SEO). */
+(function(){
+  try{
+    var KEY='pe_lang_hint', html=document.documentElement, en=html.lang==='en';
+    try{if(localStorage.getItem(KEY))return}catch(e){}
+    if(/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)||navigator.webdriver)return;
+    var langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(l){return String(l).toLowerCase()});
+    var first=langs[0]||'', wantsDe=first.indexOf('de')===0;
+    if(en===!wantsDe)return; // Browser passt zur Seite
+    var alt=document.querySelector('link[rel="alternate"][hreflang="'+(en?'de':'en')+'"]');
+    if(!alt)return;
+    var href=alt.getAttribute('href'); try{var u=new URL(href,location.href);if(u.pathname.replace(/\/$/,'')===location.pathname.replace(/\/$/,''))return;href=u.pathname+location.search+location.hash}catch(e){}
+    var t=en?{m:'Diese Seite gibt es auch auf Deutsch.',a:'Auf Deutsch lesen',x:'Hinweis schließen'}:{m:'This page is also available in English.',a:'Switch to English',x:'Close'};
+    var st=document.createElement('style');
+    st.textContent='.pe-lh{position:absolute;left:50%;transform:translateX(-50%);top:96px;z-index:59;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;background:#F3F3E9;color:#1B1B1E;font:400 15px/1.4 "Rethink Sans",system-ui,sans-serif;padding:12px 52px 12px 20px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.28);text-align:center}.pe-lh a{color:#1B1B1E;font-weight:600;text-decoration:underline;text-underline-offset:3px}.pe-lh a:hover{color:#FF5A1A}.pe-lh button{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#1B1B1E;font-size:22px;line-height:1;cursor:pointer}.pe-lh button:hover{background:rgba(27,27,30,.08)}@media(max-width:767px){.pe-lh{font-size:14px;gap:4px 10px;padding:10px 46px 10px 18px;border-radius:20px}}';
+    document.head.appendChild(st);
+    var b=document.createElement('div'); b.className='pe-lh'; b.setAttribute('role','region'); b.setAttribute('aria-label',en?'Sprache':'Language');
+    b.innerHTML='<span>'+t.m+'</span><a href="'+href+'" hreflang="'+(en?'de':'en')+'">'+t.a+' →</a><button type="button" aria-label="'+t.x+'">×</button>';
+    function remember(){try{localStorage.setItem(KEY,'1')}catch(e){}}
+    b.querySelector('a').addEventListener('click',remember);
+    b.querySelector('button').addEventListener('click',function(){remember();b.remove()});
+    // Wer selbst über die Flaggen wechselt, hat seine Sprache gewählt
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[aria-label="English"],a[aria-label="Deutsch"]');if(a&&!b.contains(a)&&a.closest('.nv-wrap,.nv-mob'))remember()},true);
+    var place=function(){var n=document.querySelector('.nv-bar');var y=n?n.getBoundingClientRect().bottom:84;b.style.top=Math.max(12,Math.round(y+12+(window.scrollY||0)))+'px'};var go=function(){document.body.appendChild(b);place();setTimeout(place,300)};
+    if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+  }catch(e){}
+})();
