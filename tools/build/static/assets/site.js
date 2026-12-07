@@ -111,7 +111,7 @@ window.PE_TRACKING = window.PE_TRACKING || {
   function sync(){var t=topic();f.querySelectorAll('.cf-cond').forEach(function(g){var on=g.getAttribute('data-for')===t;g.hidden=!on;g.querySelectorAll('input,select,textarea').forEach(function(e){e.disabled=!on})});
     var b=f.querySelector('.cf-btn');b.textContent=t==='kurs'?f.dataset.sendkurs:f.dataset.send;
     var co=f.querySelector('.cf-colabel'),ci=f.querySelector('[name=unternehmen]');co.textContent=f.dataset.co;ci.removeAttribute('data-req')}
-  var want=q.get('thema')||q.get('topic');var first=f.querySelector('input[name=thema][value="'+(want||'')+'"]')||f.querySelector('input[name=thema][value=sonstiges]');first.checked=true;
+  var want=q.get('thema')||q.get('topic');var first=f.querySelector('input[name=thema][value="'+(want||'')+'"]')||f.querySelector('input[name=thema]:checked')||f.querySelector('input[name=thema][value=sonstiges]');first.checked=true;
   f.querySelectorAll('input[name=thema]').forEach(function(r){r.addEventListener('change',sync)});sync();
   ['kurs','termin','umfang'].forEach(function(k){var v=q.get(k);if(!v)return;var e=f.querySelector('[name='+k+']');if(!e)return;if(e.tagName==='SELECT'){[].forEach.call(e.options,function(o){if(o.textContent.trim().toLowerCase()===v.trim().toLowerCase())e.value=o.value})}else e.value=v});
   f.addEventListener('input',function(e){e.target.classList&&e.target.classList.remove('cf-bad');var c=e.target.closest&&e.target.closest('.cf-check');c&&c.classList.remove('cf-bad')});

@@ -15,5 +15,6 @@ for id in open('blobs_used.txt').read().split():
 P
 grep -rho '/img/[a-zA-Z0-9-]*\.\(webp\|svg\|png\|jpg\)' site --include=*.html | sort -u | while read p; do [ -f "site$p" ] || echo "MISSING $p"; done
 python3 /home/claude/build/seo.py
+python3 /home/claude/build/inline_form.py /home/claude/build/site
 python3 /home/claude/build/sitemap.py
 echo packed
