@@ -5,7 +5,7 @@ W=open('/home/claude/build/repo/worker/index.js').read()
 TERM=json.loads(re.search(r'const TERMINE = (\{.*?\});\n',W).group(1))
 CK={'slidewriting':('slidewriting',498),'storylining':('storylining',649),'data-storytelling':('daten',498),'powerpoint-schulung':('essentials',498),'powerpoint-essentials':('essentials',498),'storytelling-workshop':('storytelling',649),'online-praesentieren':('online',249),'presenting-online':('online',249)}
 MON={'Januar':1,'Februar':2,'März':3,'April':4,'Mai':5,'Juni':6,'Juli':7,'August':8,'September':9,'Oktober':10,'November':11,'Dezember':12}
-ORG={"@type":"Organization","@id":O+"/#org","name":"Pitch Experts","legalName":"Pitch Experts Kft.","url":O+"/","logo":O+"/assets/icon-512.png","email":"hello@pitch-experts.com","telephone":"+49 176 438 58 216","sameAs":["https://www.linkedin.com/company/pitch-experts/"],"founder":{"@type":"Person","name":"Benjamin Ehrhardt"},"address":{"@type":"PostalAddress","streetAddress":"Király utca 26, I. em.","postalCode":"1061","addressLocality":"Budapest","addressCountry":"HU"}}
+ORG={"@type":"Organization","@id":O+"/#org","name":"Pitch Experts","legalName":"Pitch Experts Kft.","url":O+"/","logo":O+"/assets/icon-512.png","email":"hello@pitch-experts.com","telephone":"+49 176 438 58 216","sameAs":["https://www.linkedin.com/company/pitch-experts/"],"founder":{"@type":"Person","@id":O+"/#ben","name":"Benjamin Ehrhardt","url":O+"/uber-uns","jobTitle":"Gründer und Geschäftsführer","sameAs":["https://www.linkedin.com/in/benjamin-ehrhardt-545a76a9"],"worksFor":{"@id":O+"/#org"}},"address":{"@type":"PostalAddress","streetAddress":"Király utca 26, I. em.","postalCode":"1061","addressLocality":"Budapest","addressCountry":"HU"}}
 def text(x): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',x)).replace('\xad','')).strip()
 def offset(d): # Berlin
     y,m,dd=map(int,d[:10].split('-')); return '+02:00' if (m,dd)>=(3,28) and (m,dd)<(10,31) else '+01:00'
@@ -95,7 +95,7 @@ for d,_,fs in os.walk(R):
                 inst.append({"@type":"CourseInstance","courseMode":"Online","inLanguage":"de","startDate":st+':00'+offset(st),"endDate":en_+':00'+offset(en_),"location":{"@type":"VirtualLocation","url":O+u},"courseWorkload":"PT%dM"%sum((int(b[11:13])*60+int(b[14:16]))-(int(a[11:13])*60+int(a[14:16])) for a,b,_ in v['s'])})
             G.append({"@type":"Course","name":h1,"description":desc,"url":O+u,"inLanguage":"de","provider":{"@id":O+"/#org"},"offers":{"@type":"Offer","category":"Paid","price":price,"priceCurrency":"EUR","availability":"https://schema.org/InStock","url":O+u},"hasCourseInstance":inst})
         if art:
-            a={"@type":"Article","headline":h1[:110],"description":desc,"inLanguage":"en" if en else "de","mainEntityOfPage":O+u,"author":{"@type":"Person","name":"Benjamin Ehrhardt"},"publisher":{"@id":O+"/#org"},"image":ogimg}
+            a={"@type":"Article","headline":h1[:110],"description":desc,"inLanguage":"en" if en else "de","mainEntityOfPage":O+u,"author":{"@type":"Person","@id":O+"/#ben","name":"Benjamin Ehrhardt","url":O+"/uber-uns","jobTitle":"Gründer und Geschäftsführer","sameAs":["https://www.linkedin.com/in/benjamin-ehrhardt-545a76a9"],"worksFor":{"@id":O+"/#org"}},"publisher":{"@id":O+"/#org"},"image":ogimg}
             dm2=re.search(r'(\d{1,2})\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) (20\d\d)',text(s[s.find('<article'):s.find('<article')+6000]))
             if dm2: a["datePublished"]="%s-%02d-%02d"%(dm2.group(3),MON[dm2.group(2)],int(dm2.group(1)))
             G.append(a)

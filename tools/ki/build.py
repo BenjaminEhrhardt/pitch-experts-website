@@ -16,7 +16,7 @@ h=re.sub(r'<meta property="og:description" content="[^"]*">','<meta property="og
 ld={"@context":"https://schema.org","@graph":[
  json.loads(re.search(r'"@graph": \[(\{"@type": "Organization".*?\}\}),',h).group(1)),
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":"Präsentationstraining","item":BASE+"/praesentationstraining"},{"@type":"ListItem","position":3,"name":H1,"item":URL}]},
- {"@type":"Article","headline":H1,"description":DESC,"inLanguage":"de","datePublished":DATE_ISO,"dateModified":DATE_ISO,"mainEntityOfPage":URL,"author":{"@type":"Person","name":"Benjamin Ehrhardt","url":BASE+"/uber-uns"},"publisher":{"@id":BASE+"/#org"},"image":BASE+HERO[0]},
+ {"@type":"Article","headline":H1,"description":DESC,"inLanguage":"de","datePublished":DATE_ISO,"dateModified":DATE_ISO,"mainEntityOfPage":URL,"author":{"@type":"Person","@id":BASE+"/#ben","name":"Benjamin Ehrhardt","url":BASE+"/uber-uns","sameAs":["https://www.linkedin.com/in/benjamin-ehrhardt-545a76a9"]},"publisher":{"@id":BASE+"/#org"},"image":BASE+HERO[0]},
  {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}]}
 h=re.sub(r'<script type="application/ld\+json">.*?</script>','<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>',h,1,flags=re.S)
 # ---- hero
