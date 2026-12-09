@@ -4,7 +4,6 @@ TITLE="Präsentation mit KI erstellen: was funktioniert | Pitch Experts"
 H1="Präsentationen mit KI: Was die KI gut kann und was Handarbeit bleibt"
 DESC="Präsentation mit KI erstellen: Wofür Claude, Copilot und ChatGPT taugen, wo sie scheitern, wie euer Master KI-tauglich wird und was sich am 9. Dezember bei Copilot ändert."
 CAT="KI & Präsentationen"
-CRUMB=("Präsentationstraining","/praesentationstraining")
 DATE_TXT="7. Dezember 2026"
 DATE_ISO="2026-12-07"
 READ="11 Min. Lesezeit"
@@ -68,7 +67,6 @@ BODY=[
        "<strong>Beispielfolien mitliefern:</strong> verschiedene Layouts mit echten Text-, Bild- und Datenbeispielen, alles bearbeitbar, keine Bilder von Tabellen. Laut Microsoft ist das der wichtigste Einzelpunkt.",
        "<strong>Notizen für die KI:</strong> In den Sprechernotizen der Beispielfolien könnt ihr beschreiben, wofür eine Folie gedacht ist und wann sie verwendet werden soll."]),
 ('p',"Die vollständige Anleitung findet ihr bei Microsoft: <a href=\"https://support.microsoft.com/de-de/powerpoint/copilot/build-templates-that-work-well-with-copilot\" target=\"_blank\" rel=\"noopener\">Vorlagen erstellen, die gut mit Copilot funktionieren</a>."),
-('p',"Wie ihr Copilot in PowerPoint aktiviert und eure Vorlage Schritt für Schritt vorbereitet, steht in unserem Artikel <a href=\"/powerpoint-agentur/copilot-powerpoint\" style=\"color:#FF5A1A\">Copilot in PowerPoint</a>."),
 ('cta','master'),
 ('h2',"claude-in-copilot-was-admins-wissen-muessen","Claude in Word, Excel und PowerPoint: Was IT und Admins jetzt wissen müssen"),
 ('p',"In Microsoft 365 Copilot laufen inzwischen nicht nur die Modelle von OpenAI, sondern auch die Claude-Modelle von Anthropic. Anthropic ist dafür als Unterauftragsverarbeiter von Microsoft eingebunden, es gelten also die Microsoft-Produktbedingungen und Microsofts Datenschutzvereinbarung. Für Unternehmen in der EU, der EFTA und Großbritannien gibt es ein paar Besonderheiten:"),

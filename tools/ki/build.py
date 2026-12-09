@@ -1,8 +1,7 @@
 import re,json,html,os,sys
 sys.path.insert(0,os.path.dirname(__file__))
-import importlib
-exec('from '+os.environ.get('CONTENT','content')+' import *')
-SITE=os.environ.get('SITE',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../site'))
+from content import *
+SITE=os.path.expanduser('~/mnt/pitch-experts-website/site')
 tpl=open(SITE+'/powerpoint-agentur/powerpoint-folienmaster/index.html',encoding='utf8').read()
 BASE='https://www.pitch-experts.com'
 URL=BASE+SLUG
@@ -15,8 +14,8 @@ h=h.replace(BASE+'/powerpoint-agentur/powerpoint-folienmaster',URL)
 h=re.sub(r'<meta property="og:title" content="[^"]*">','<meta property="og:title" content="'+html.escape(H1)+'">',h,1)
 h=re.sub(r'<meta property="og:description" content="[^"]*">','<meta property="og:description" content="'+html.escape(DESC)+'">',h,1)
 ld={"@context":"https://schema.org","@graph":[
- next(x for x in json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',h,re.S).group(1))['@graph'] if x.get('@type')=='Organization'),
- {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":CRUMB[0],"item":BASE+CRUMB[1]},{"@type":"ListItem","position":3,"name":H1,"item":URL}]},
+ json.loads(re.search(r'"@graph": \[(\{"@type": "Organization".*?\}\}),',h).group(1)),
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":"Präsentationstraining","item":BASE+"/praesentationstraining"},{"@type":"ListItem","position":3,"name":H1,"item":URL}]},
  {"@type":"Article","headline":H1,"description":DESC,"inLanguage":"de","datePublished":DATE_ISO,"dateModified":DATE_ISO,"mainEntityOfPage":URL,"author":{"@type":"Person","@id":BASE+"/#ben","name":"Benjamin Ehrhardt","url":BASE+"/uber-uns","sameAs":["https://www.linkedin.com/in/benjamin-ehrhardt-545a76a9"]},"publisher":{"@id":BASE+"/#org"},"image":BASE+HERO[0]},
  {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}]}
 h=re.sub(r'<script type="application/ld\+json">.*?</script>','<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>',h,1,flags=re.S)
