@@ -49,7 +49,10 @@ KEEP_MISSING=[A+'powerpoint-agentur-berlin',A+'hamburg',A+'munchen',A+'koln',V+'
 MOVE={P+'presentation-skills-essential-tips':EP+'presentation-skills',P+'how-to-improve-presentation-skills':EP+'presentation-skills',EP+'presentation-skills-course':EP+'presentation-skills',
  P+'public-presentation-tips':EP+'how-to-give-a-great-presentation',P+'real-presentation-techniques':EP+'presentation-techniques-training','/en'+P+'real-presentation-techniques':EP+'presentation-techniques-training',
  '/presentation-training/public-speaking-coach':EP+'public-speaking-course',EP+'public-speaking-coach':EP+'public-speaking-course',
- P+'praesentationscoaching-muenchen':P+'praesentationstraining-munchen',V+'richtig-auswaehlen':'/powerpoint-vorlagen'}
+ P+'praesentationscoaching-muenchen':P+'praesentationstraining-munchen',V+'richtig-auswaehlen':'/powerpoint-vorlagen',
+ # Nachschärfung 9.12. anhand Semrush (Rankings der alten Adressen)
+ A+'praesentation-ai':P+'praesentation-mit-ki','/en'+P+'englische-praesentationsformulierungen':P+'englisch',
+ P+'optimale-praesentation':P+'wie-man-eine-praesentation-haelt',P+'was-macht-eine-praesentation-optimal':P+'wie-man-eine-praesentation-haelt'}
 for _s,_t in MOVE.items():
     for _k in M: M[_k]=[x for x in M[_k] if x!=_s]
     M.setdefault(_t,[]).append(_s)

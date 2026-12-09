@@ -85,8 +85,8 @@
 /praesentationstraining/praesentationstraining-was-wirklich-zaehlt /praesentationstraining 301
 /praesentationstraining/praesentation-die-funktioniert /praesentationstraining 301
 /praesentationstraining/praesentation-seminar /praesentationstraining 301
-/praesentationstraining/optimale-praesentation /praesentationstraining 301
-/praesentationstraining/was-macht-eine-praesentation-optimal /praesentationstraining 301
+/praesentationstraining/optimale-praesentation /praesentationstraining/wie-man-eine-praesentation-haelt 301
+/praesentationstraining/was-macht-eine-praesentation-optimal /praesentationstraining/wie-man-eine-praesentation-haelt 301
 /praesentationstraining/seminar /praesentationstraining 301
 /praesentationstraining/die-uralte-technologie-des-mitdenkens /praesentationstraining 301
 /praesentationstraining/warum-ihr-ein-praesentationstraining-braucht /praesentationstraining 301
@@ -183,7 +183,7 @@
 /powerpoint-agentur/bielefeld /powerpoint-agentur 301
 /powerpoint-agentur/agentur-fur-powerpoint-praesentationen /powerpoint-agentur 301
 /powerpoint-agentur/warum-ihr-eine-praesentationsagentur-braucht /powerpoint-agentur 301
-/powerpoint-agentur/praesentation-ai /powerpoint-agentur 301
+/powerpoint-agentur/praesentation-ai /praesentationstraining/praesentation-mit-ki 301
 /powerpoint-agentur/pitch-deck-erstellen-lassen-leitfaden /powerpoint-agentur 301
 /powerpoint-agentur/bremen /powerpoint-agentur 301
 /powerpoint-agentur/unternehmenspraesentation-erstellen-lassen-warum-es-lohnt /powerpoint-agentur 301
@@ -275,6 +275,8 @@
 /en/powerpoint-vorlagen/hr-management /en/presentation-templates/hr-management 301
 /en/powerpoint-vorlagen/change-management /en/presentation-templates/change-management 301
 /en/powerpoint-vorlagen/prozessdiagramm /en/presentation-templates/process-flow-chart 301
+
+/en/praesentationstraining/englische-praesentationsformulierungen /praesentationstraining/englisch 301
 
 # Platzhalter-Regeln
 /usecase/:slug /referenzen/:slug 301
