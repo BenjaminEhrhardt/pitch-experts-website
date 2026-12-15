@@ -21,16 +21,19 @@ for _d,_,_fs in os.walk(R):
         _p=os.path.join(_d,_f); _l='en' if os.path.relpath(_p,R).startswith('en'+os.sep) else 'de'
         for _t in re.findall(r'<img\b[^>]*>',open(_p,encoding='utf8').read()):
             _h=re.search(r'src="/img/([0-9a-f]+)',_t); _a=re.search(r'\balt="([^"]+)"',_t)
-            if _h and _a and _a.group(1).strip() and _a.group(1) not in LOGO: _cnt[_l][_h.group(1)][_a.group(1)]+=1
+            if _h and _a and _a.group(1).strip() and _a.group(1) not in LOGO and _a.group(1) not in ('Folie aus einer Folienbibliothek','Slide from a slide library'): _cnt[_l][_h.group(1)][_a.group(1)]+=1
 for _l in _cnt:
     for _h,_v in _cnt[_l].items(): ALTX[_l][_h]=_v.most_common(1)[0][0]
 ALTSTAT=_c.Counter()
+GENERIC={'Folie aus einer Folienbibliothek','Slide from a slide library'}  # werden aus altmap.json ersetzt
+def h0(t):
+    m=re.search(r'src="/img/([0-9a-f]+)',t); return m.group(1) if m else None
 def altfix(t,lang):
     a=re.search(r'\balt="([^"]*)"',t)
     if a and a.group(1) in LOGO:
         ALTSTAT['logo']+=1; n=LOGO[a.group(1)]
         return t.replace(a.group(0),'alt="'+('Logo '+n if lang=='de' else n+' logo')+'"',1)
-    if a and a.group(1).strip(): return t
+    if a and a.group(1).strip() and not (a.group(1) in GENERIC and h0(t) in ALTM): return t
     if 'aria-hidden' in t or 'role="presentation"' in t: ALTSTAT['deko']+=1; return t
     h=re.search(r'src="/img/([0-9a-f]+)',t)
     if not h: ALTSTAT['ohne src']+=1; return t
