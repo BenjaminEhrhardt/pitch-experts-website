@@ -38,7 +38,11 @@ for f in sorted(glob.glob(L+'Imp*.dc.html')):
     for p,h in sorted(zip(pos,imgs),reverse=True):
         a=ALT[h][1 if en else 0]; assert a,(k,h)
         slide=bool(SLIDE.match(a)); a2=a.replace('"','&quot;')
-        st='display:block;width:100%;border-radius:16px;'+('aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(27,27,30,0.08)' if slide else 'aspect-ratio:16/10;object-fit:cover')
+        from PIL import Image as _I
+        _w,_h=_I.open('/home/claude/build/assets_img/'+h+'.webp').size; _r=_w/_h
+        if slide and abs(_r-16/9)<0.02: st='display:block;width:100%;border-radius:16px;aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(27,27,30,0.08)'
+        elif (not slide) and 1.45<=_r<=1.65 or (not slide and _r<0.8): st='display:block;width:100%;border-radius:16px;aspect-ratio:16/10;object-fit:cover'
+        else: st='display:block;width:100%;height:auto;border-radius:16px'+(';max-width:520px;margin:0 auto' if _r<1 else '')  # ganze Folie/Collage zeigen, nie beschneiden
         fc='<figcaption style="margin-top:10px;font-size:14px;line-height:1.4;color:rgba(27,27,30,0.6)">'+cap(a,en)+'</figcaption>' if slide else ''
         fig='<figure class="ad-img" style="margin:24px 0 0"><img src="/_blob/'+h+'" alt="'+a2+'" loading="lazy" style="'+st+'">'+fc+'</figure>'
         s=s[:p]+fig+s[p:]; n+=1

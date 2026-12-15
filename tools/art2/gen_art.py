@@ -1,7 +1,7 @@
 import json,re,html
 D=json.load(open('pe_articles.json'))
 E=lambda x: html.escape(x,quote=False)
-IMG={'vertrieb':'b220fc943bc1c71aa5a90409265d9177','produkt':'4bb0830ea601f5cd799d68175fffd711','unternehmen':'5f7631ea076a90994983387607b69e32','master':'caddf2e9e2d361f1cfa3a66d23475fca','upraes':'ae91151012e5e1d1804b7b7bfcee9f4e','aufbau':'83c62245f1dd31ef508fb958d81911c5','erstellen':'363b8011cf10b12b0426c4e5460409ea'}
+IMG={'vertrieb':'b220fc943bc1c71aa5a90409265d9177','produkt':'a449eb629871f3e505b918e59b393ba7','unternehmen':'5f7631ea076a90994983387607b69e32','master':'caddf2e9e2d361f1cfa3a66d23475fca','upraes':'ae91151012e5e1d1804b7b7bfcee9f4e','aufbau':'83c62245f1dd31ef508fb958d81911c5','erstellen':'363b8011cf10b12b0426c4e5460409ea'}
 PAGE={'vertrieb':'ArtikelDetailNeu','produkt':'ArtikelProduktNeu','unternehmen':'ArtikelUnternehmenNeu','master':'ArtikelMasterNeu','upraes':'ArtikelUPraesNeu','aufbau':'ArtikelAufbauNeu','erstellen':'ArtikelErstellenNeu'}
 CAT={'vertrieb':'Vertrieb','produkt':'Vertrieb','unternehmen':'Unternehmenspräsentation','master':'PowerPoint','upraes':'Unternehmenspräsentation','aufbau':'Aufbau &amp; Storylining','erstellen':'Aufbau &amp; Storylining'}
 TITLE={'vertrieb':'Wie erstellt ihr eine Vertriebspräsentation?','produkt':'Produktpräsentation: euer Hebel für Vertrieb und Markenaufbau','unternehmen':'Unternehmensvorstellung: So stellt ihr euch heute richtig vor','master':'PowerPoint-Folienmaster: eure Basis für professionelle Präsentationen','upraes':'Unternehmenspräsentation: die ersten zehn Minuten','aufbau':'6 Tipps für den perfekten Aufbau einer Präsentation','erstellen':'Präsentation erstellen: Warum sie nicht dort beginnt, wo die meisten anfangen'}

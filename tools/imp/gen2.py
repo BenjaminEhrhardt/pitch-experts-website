@@ -46,7 +46,7 @@ def LINK(x):
 G['LINK']=LINK
 A='/powerpoint-agentur/'; P='/praesentationstraining/'; V='/powerpoint-vorlagen/'; EP='/en/presentation-training/'; ED='/en/pitch-deck-design-agency/'
 HERO={'ag':'b220fc943bc1c71aa5a90409265d9177','tr':'83c62245f1dd31ef508fb958d81911c5','vo':'caddf2e9e2d361f1cfa3a66d23475fca','en_ag':'ae91151012e5e1d1804b7b7bfcee9f4e','en_tr':'363b8011cf10b12b0426c4e5460409ea'}
-HEROS={'ag':['b220fc943bc1c71aa5a90409265d9177','4bb0830ea601f5cd799d68175fffd711','5f7631ea076a90994983387607b69e32','ae91151012e5e1d1804b7b7bfcee9f4e'],'tr':['83c62245f1dd31ef508fb958d81911c5','363b8011cf10b12b0426c4e5460409ea'],'vo':['caddf2e9e2d361f1cfa3a66d23475fca']}
+HEROS={'ag':['b220fc943bc1c71aa5a90409265d9177','a449eb629871f3e505b918e59b393ba7','5f7631ea076a90994983387607b69e32','ae91151012e5e1d1804b7b7bfcee9f4e'],'tr':['83c62245f1dd31ef508fb958d81911c5','363b8011cf10b12b0426c4e5460409ea'],'vo':['caddf2e9e2d361f1cfa3a66d23475fca']}
 AG=G['AG']
 CT={'ag':[('dark',AG[0],AG[1],'Leistungen ansehen','AgenturNeu.dc.html'),('light','Fertige Folien statt bei null anfangen','Holt euch unsere kostenlosen PowerPoint-Vorlagen oder lasst euch einen eigenen Master bauen.','Zu den Vorlagen','DownloadsNeu.dc.html')],
  'tr':[('dark2','Euer Team soll das selbst können?','In unseren Präsentationstrainings übt euer Team mit echten Folien aus dem eigenen Alltag, inhouse oder online.','Zu den Trainings','TrainingNeu.dc.html'),('dark',AG[0],AG[1],'Leistungen ansehen','AgenturNeu.dc.html')],
