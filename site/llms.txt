@@ -41,7 +41,7 @@ Profile: [Benjamin Ehrhardt auf LinkedIn](https://www.linkedin.com/in/benjamin-e
 
 - [Präsentationen mit KI](https://www.pitch-experts.com/praesentationstraining/praesentation-mit-ki): Wofür KI bei Präsentationen taugt, wo sie scheitert, Checkliste für Copilot-taugliche PowerPoint-Master und was sich am 9.12.2026 bei Claude in Microsoft 365 ändert.
 - [Artikel](https://www.pitch-experts.com/artikel): Praxisartikel zu Aufbau, Storylining, PowerPoint und Präsentationen für Vertrieb und Unternehmen.
-- [Aufbau einer Präsentation](https://www.pitch-experts.com/praesentationstraining/6-tipps-fur-den-perfekten-aufbau-einer-praesentation)
+- [Aufbau einer Präsentation](https://www.pitch-experts.com/praesentationstraining/6-tipps-fur-den-perfekten-aufbau-einer-praesentation): Aufbau aus der Beratungspraxis, SCQA vs. Vertriebs-Reihenfolge, Folienzahl, Backup, die drei häufigsten Fehler.
 - [PowerPoint-Folienmaster bearbeiten und richtig aufbauen](https://www.pitch-experts.com/powerpoint-agentur/powerpoint-folienmaster): Folienmaster öffnen und bearbeiten, auf bestehende Folien übertragen, häufige Fehler.
 - [Copilot in PowerPoint](https://www.pitch-experts.com/powerpoint-agentur/copilot-powerpoint): Copilot in PowerPoint aktivieren, sinnvoll nutzen und die Firmenvorlage Copilot-tauglich aufbauen, mit Checkliste.
 - [Vertriebspräsentation erstellen](https://www.pitch-experts.com/powerpoint-agentur/wie-erstellt-ihr-eine-vertriebspraesentation)
